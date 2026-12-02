@@ -1,0 +1,266 @@
+<div class="admin-page-container">
+  <!-- Header Row -->
+  <div class="admin-header-row">
+    <div class="admin-title-group">
+      <h1>Khuyến mãi & Mã giảm giá (Voucher)</h1>
+      <p>Quản lý các chương trình flash sale, voucher giảm giá và hỗ trợ phí vận chuyển</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openAddModal()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Tạo mã voucher mới
+    </button>
+  </div>
+
+  <!-- Promotion List Card -->
+  <div class="admin-card">
+    <div class="admin-filter-bar">
+      <div class="admin-filter-group">
+        <!-- Search -->
+        <input
+          type="text"
+          class="admin-input"
+          placeholder="Tìm theo mã voucher (VD: PCMARKET10), mô tả..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          style="min-width: 320px;"
+        />
+
+        <!-- Status Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event)"
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">Đang áp dụng</option>
+          <option value="paused">Tạm dừng</option>
+          <option value="expired">Đã hết hạn / Hết lượt</option>
+        </select>
+      </div>
+
+      <div class="text-muted text-sm">
+        Hiển thị <strong>{{ filteredPromos().length }}</strong> chương trình khuyến mãi
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã Voucher</th>
+            <th>Mô tả chi tiết</th>
+            <th>Mức giảm</th>
+            <th>Điều kiện đơn</th>
+            <th>Lượt sử dụng</th>
+            <th>Thời hạn</th>
+            <th>Trạng thái</th>
+            <th style="text-align: right;">Hành động</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (promo of filteredPromos(); track promo.id) {
+            <tr>
+              <td>
+                <span class="font-mono font-bold" style="background: #eff6ff; color: #1d4ed8; padding: 0.25rem 0.5rem; border-radius: 0.375rem; border: 1px dashed #93c5fd; letter-spacing: 0.05em;">
+                  {{ promo.code }}
+                </span>
+              </td>
+              <td class="text-dark font-medium" style="max-width: 280px;">{{ promo.description }}</td>
+              <td>
+                <div style="font-weight: 700; color: #15803d;">
+                  @if (promo.discountType === 'percentage') {
+                    Giảm {{ promo.discountValue }}%
+                    @if (promo.maxDiscount) {
+                      <div class="text-xs text-muted" style="font-size: 0.75rem; font-weight: normal;">(Tối đa {{ formatVnd(promo.maxDiscount) }})</div>
+                    }
+                  } @else if (promo.discountType === 'freeship') {
+                    Freeship {{ formatVnd(promo.discountValue) }}
+                  } @else {
+                    Giảm {{ formatVnd(promo.discountValue) }}
+                  }
+                </div>
+              </td>
+              <td class="text-sm text-muted">
+                Đơn từ {{ formatVnd(promo.minOrderValue) }}
+              </td>
+              <td>
+                <div class="text-sm font-semibold text-dark">
+                  {{ promo.usedCount }} / {{ promo.usageLimit }}
+                </div>
+                <div style="width: 100px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-top: 4px;">
+                  <div [style.width.%]="(promo.usedCount / promo.usageLimit) * 100" style="height: 100%; background: #2563eb; border-radius: 3px;"></div>
+                </div>
+              </td>
+              <td class="text-sm text-muted">
+                {{ promo.startDate }} - {{ promo.endDate }}
+              </td>
+              <td>
+                @if (promo.status === 'active') {
+                  <span class="status-badge completed">Đang chạy</span>
+                } @else if (promo.status === 'paused') {
+                  <span class="status-badge pending">Tạm dừng</span>
+                } @else {
+                  <span class="status-badge" style="background: #f1f5f9; color: #475569;">Hết hạn</span>
+                }
+              </td>
+              <td style="text-align: right;">
+                <div style="display: inline-flex; gap: 4px;">
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    (click)="toggleStatus(promo)"
+                    [title]="promo.status === 'active' ? 'Tạm dừng mã' : 'Kích hoạt mã'"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      @if (promo.status === 'active') {
+                        <rect x="6" y="4" width="4" height="16"/>
+                        <rect x="14" y="4" width="4" height="16"/>
+                      } @else {
+                        <polygon points="5 3 19 12 5 21 5 3"/>
+                      }
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon danger"
+                    (click)="deletePromotion(promo.id)"
+                    title="Xóa voucher"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <p class="empty-state-text">Không có chương trình khuyến mãi nào.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create Promotion Modal -->
+  @if (isModalOpen()) {
+    <div class="admin-modal-backdrop" (click)="closeModal()" (keydown.escape)="closeModal()" tabindex="0" role="dialog" aria-modal="true">
+      <div class="admin-modal" (click)="$event.stopPropagation()">
+        <div class="admin-modal-header">
+          <h2 class="admin-modal-title">Tạo mã voucher khuyến mãi</h2>
+          <button type="button" class="admin-modal-close" (click)="closeModal()" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="admin-modal-body">
+          <div class="admin-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-label">Mã Code (Viết liền, không dấu) <span style="color: #dc2626;">*</span></label>
+              <input
+                type="text"
+                class="admin-input"
+                placeholder="VD: BLACKFRIDAY, PCMARKET500"
+                [(ngModel)]="formData().code"
+                style="text-transform: uppercase;"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Loại giảm giá</label>
+              <select class="admin-select" [(ngModel)]="formData().discountType">
+                <option value="percentage">Theo phần trăm (%)</option>
+                <option value="fixed">Số tiền cố định (VNĐ)</option>
+                <option value="freeship">Hỗ trợ vận chuyển</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Mô tả ngắn hiển thị cho khách hàng</label>
+            <input
+              type="text"
+              class="admin-input"
+              placeholder="VD: Giảm 500k cho đơn ráp máy tính từ 15 triệu..."
+              [(ngModel)]="formData().description"
+            />
+          </div>
+
+          <div class="admin-grid-3">
+            <div class="admin-form-group">
+              <label class="admin-label">Mức giảm (% hoặc VNĐ) <span style="color: #dc2626;">*</span></label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="10 hoặc 500000"
+                [(ngModel)]="formData().discountValue"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Đơn hàng tối thiểu (VNĐ)</label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="5000000"
+                [(ngModel)]="formData().minOrderValue"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Giảm tối đa (nếu chọn %)</label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="1000000"
+                [(ngModel)]="formData().maxDiscount"
+              />
+            </div>
+          </div>
+
+          <div class="admin-grid-3">
+            <div class="admin-form-group">
+              <label class="admin-label">Giới hạn số lượt dùng</label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="100"
+                [(ngModel)]="formData().usageLimit"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Ngày bắt đầu</label>
+              <input
+                type="date"
+                class="admin-input"
+                [(ngModel)]="formData().startDate"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Ngày kết thúc</label>
+              <input
+                type="date"
+                class="admin-input"
+                [(ngModel)]="formData().endDate"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Hủy</button>
+          <button type="button" class="btn btn-primary" (click)="savePromotion()">Lưu và Kích hoạt</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

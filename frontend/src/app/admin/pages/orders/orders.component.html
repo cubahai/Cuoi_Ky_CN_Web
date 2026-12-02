@@ -1,0 +1,282 @@
+<div class="admin-page-container">
+  <!-- Header Row -->
+  <div class="admin-header-row">
+    <div class="admin-title-group">
+      <h1>Quản lý Đơn hàng</h1>
+      <p>Theo dõi luồng xử lý đơn đặt mua máy tính & linh kiện phần cứng</p>
+    </div>
+  </div>
+
+  <!-- Main Card with Filters and Orders Table -->
+  <div class="admin-card">
+    <!-- Filter Bar -->
+    <div class="admin-filter-bar">
+      <div class="admin-filter-group">
+        <!-- Search -->
+        <input
+          type="text"
+          class="admin-input"
+          placeholder="Tìm theo mã đơn (PCM-xxxx), tên khách, SĐT..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          style="min-width: 300px;"
+        />
+
+        <!-- Status Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event)"
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="pending">Chờ xác nhận</option>
+          <option value="processing">Đang đóng gói</option>
+          <option value="shipping">Đang giao hàng</option>
+          <option value="completed">Đã hoàn thành</option>
+          <option value="cancelled">Đã hủy</option>
+        </select>
+
+        <!-- Payment Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedPayment()"
+          (ngModelChange)="selectedPayment.set($event)"
+        >
+          <option value="all">Tất cả phương thức</option>
+          <option value="COD">Thanh toán khi nhận (COD)</option>
+          <option value="VNPay">Cổng VNPay</option>
+          <option value="Chuyển khoản">Chuyển khoản ngân hàng</option>
+          <option value="Ví MoMo">Ví điện tử MoMo</option>
+        </select>
+      </div>
+
+      <div class="text-muted text-sm">
+        Tìm thấy <strong>{{ filteredOrders().length }}</strong> đơn hàng
+      </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã đơn hàng</th>
+            <th>Khách hàng</th>
+            <th>Sản phẩm đặt mua</th>
+            <th>Tổng tiền</th>
+            <th>Thanh toán</th>
+            <th>Trạng thái đơn</th>
+            <th>Ngày tạo</th>
+            <th style="text-align: right;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of filteredOrders(); track order.id) {
+            <tr>
+              <!-- Order ID -->
+              <td class="font-mono font-bold text-primary text-sm">{{ order.id }}</td>
+
+              <!-- Customer -->
+              <td>
+                <div style="font-weight: 600; color: #0f172a;">{{ order.customerName }}</div>
+                <div class="text-muted text-sm">{{ order.customerPhone }}</div>
+              </td>
+
+              <!-- Items summary -->
+              <td>
+                <div class="text-sm text-dark font-medium">{{ order.items.length }} linh kiện</div>
+                <div class="text-muted text-sm" style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  {{ order.items[0].name }} @if (order.items.length > 1) { (+{{ order.items.length - 1 }} sản phẩm) }
+                </div>
+              </td>
+
+              <!-- Total -->
+              <td>
+                <div style="font-weight: 700; color: #0f172a;">{{ formatVnd(order.total) }}</div>
+              </td>
+
+              <!-- Payment -->
+              <td>
+                <div style="font-size: 0.8125rem; font-weight: 500;">{{ order.paymentMethod }}</div>
+                @if (order.paymentStatus === 'paid') {
+                  <span style="font-size: 0.75rem; color: #15803d; font-weight: 600;">✓ Đã thanh toán</span>
+                } @else {
+                  <span style="font-size: 0.75rem; color: #b45309; font-weight: 600;">Chưa thanh toán</span>
+                }
+              </td>
+
+              <!-- Status -->
+              <td>
+                @if (order.status === 'completed') {
+                  <span class="status-badge completed">Đã hoàn thành</span>
+                } @else if (order.status === 'shipping') {
+                  <span class="status-badge processing" style="background-color: #f0fdf4; color: #047857;">Đang giao hàng</span>
+                } @else if (order.status === 'processing') {
+                  <span class="status-badge processing">Đang đóng gói</span>
+                } @else if (order.status === 'pending') {
+                  <span class="status-badge pending">Chờ xác nhận</span>
+                } @else {
+                  <span class="status-badge" style="background-color: #fef2f2; color: #b91c1c;">Đã hủy</span>
+                }
+              </td>
+
+              <!-- Created At -->
+              <td class="text-sm text-muted">{{ order.createdAt }}</td>
+
+              <!-- Actions -->
+              <td style="text-align: right;">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  style="padding: 0.375rem 0.75rem; font-size: 0.8125rem;"
+                  (click)="openDetailModal(order)"
+                >
+                  Chi tiết
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-state-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+                      <path d="M3 6h18"/>
+                      <path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                  </div>
+                  <p class="empty-state-text">Không có đơn hàng nào khớp với điều kiện lọc.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Order Details Modal -->
+  @if (isDetailModalOpen() && viewingOrder(); as ord) {
+    <div class="admin-modal-backdrop" (click)="closeDetailModal()" (keydown.escape)="closeDetailModal()" tabindex="0" role="dialog" aria-modal="true">
+      <div class="admin-modal modal-lg" (click)="$event.stopPropagation()">
+        <div class="admin-modal-header">
+          <div>
+            <h2 class="admin-modal-title">Chi tiết đơn hàng #{{ ord.id }}</h2>
+            <div class="text-muted text-sm">Thời gian đặt: {{ ord.createdAt }}</div>
+          </div>
+          <button type="button" class="admin-modal-close" (click)="closeDetailModal()" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="admin-modal-body">
+          <!-- Customer & Delivery Info Grid -->
+          <div class="admin-grid-2" style="margin-bottom: 1.5rem; background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--color-border);">
+            <div>
+              <h3 style="font-size: 0.875rem; font-weight: 700; color: #0f172a; margin: 0 0 0.5rem 0;">Thông tin người nhận</h3>
+              <div style="font-weight: 600; color: #1e293b;">{{ ord.customerName }}</div>
+              <div class="text-sm text-muted">SĐT: {{ ord.customerPhone }}</div>
+              <div class="text-sm text-muted">Email: {{ ord.customerEmail }}</div>
+            </div>
+            <div>
+              <h3 style="font-size: 0.875rem; font-weight: 700; color: #0f172a; margin: 0 0 0.5rem 0;">Địa chỉ nhận hàng</h3>
+              <div class="text-sm text-dark">{{ ord.shippingAddress }}</div>
+              @if (ord.notes) {
+                <div class="text-sm" style="margin-top: 0.5rem; color: #b45309; background: #fef3c7; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">
+                  Ghi chú: {{ ord.notes }}
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Order Items Table -->
+          <h3 style="font-size: 0.9375rem; font-weight: 700; color: #0f172a; margin: 0 0 0.75rem 0;">Danh sách linh kiện trong đơn</h3>
+          <div class="table-responsive" style="margin-bottom: 1.5rem; border: 1px solid var(--color-border); border-radius: 0.5rem;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã SKU</th>
+                  <th>Linh kiện</th>
+                  <th style="text-align: right;">Đơn giá</th>
+                  <th style="text-align: center;">Số lượng</th>
+                  <th style="text-align: right;">Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of ord.items; track item.sku) {
+                  <tr>
+                    <td class="font-mono text-sm text-muted">{{ item.sku }}</td>
+                    <td class="font-medium text-dark">{{ item.name }}</td>
+                    <td style="text-align: right;">{{ formatVnd(item.price) }}</td>
+                    <td style="text-align: center; font-weight: 600;">x{{ item.qty }}</td>
+                    <td style="text-align: right; font-weight: 700; color: #0f172a;">{{ formatVnd(item.price * item.qty) }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4" style="text-align: right; font-weight: 700; font-size: 1rem; color: #0f172a;">Tổng thanh toán:</td>
+                  <td style="text-align: right; font-weight: 700; font-size: 1.125rem; color: #2563eb;">{{ formatVnd(ord.total) }}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- Status Transition Control -->
+          <div style="background: #eff6ff; padding: 1rem; border-radius: 0.5rem; border: 1px solid #bfdbfe;">
+            <label class="admin-label" style="color: #1e40af; margin-bottom: 0.5rem;">Cập nhật tiến trình đơn hàng:</label>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [style.background]="ord.status === 'pending' ? '#fef3c7' : '#fff'"
+                (click)="updateOrderStatus(ord.id, 'pending')"
+              >
+                Chờ xác nhận
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [style.background]="ord.status === 'processing' ? '#e0f2fe' : '#fff'"
+                (click)="updateOrderStatus(ord.id, 'processing')"
+              >
+                Đang đóng gói
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [style.background]="ord.status === 'shipping' ? '#dcfce7' : '#fff'"
+                (click)="updateOrderStatus(ord.id, 'shipping')"
+              >
+                Đang giao hàng
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="updateOrderStatus(ord.id, 'completed')"
+              >
+                Hoàn tất đơn
+              </button>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                style="color: #b91c1c;"
+                (click)="updateOrderStatus(ord.id, 'cancelled')"
+              >
+                Hủy đơn
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">Đóng</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

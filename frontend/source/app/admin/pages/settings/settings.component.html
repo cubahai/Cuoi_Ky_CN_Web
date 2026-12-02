@@ -1,0 +1,258 @@
+<div class="admin-page-container">
+  <!-- Header Row -->
+  <div class="admin-header-row">
+    <div class="admin-title-group">
+      <h1>Cài đặt hệ thống PcMarket</h1>
+      <p>Cấu hình thông tin showroom, cổng thanh toán, đơn vị giao hàng và bảo mật</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="saveAllSettings()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+      Lưu cấu hình
+    </button>
+  </div>
+
+  @if (isSavedSuccess()) {
+    <div style="background-color: #dcfce7; border: 1px solid #86efac; color: #15803d; padding: 0.875rem 1.25rem; border-radius: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-weight: 500;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+        <polyline points="22 4 12 14.01 9 11.01"/>
+      </svg>
+      Cấu hình hệ thống PcMarket đã được lưu thành công!
+    </div>
+  }
+
+  <!-- Main Card with Tab Navigation -->
+  <div class="admin-card">
+    <!-- Tabs Nav -->
+    <div class="admin-tab-nav">
+      <button
+        type="button"
+        class="admin-tab-btn"
+        [class.active]="activeTab() === 'general'"
+        (click)="setTab('general')"
+      >
+        Thông tin chung
+      </button>
+      <button
+        type="button"
+        class="admin-tab-btn"
+        [class.active]="activeTab() === 'payment'"
+        (click)="setTab('payment')"
+      >
+        Thanh toán
+      </button>
+      <button
+        type="button"
+        class="admin-tab-btn"
+        [class.active]="activeTab() === 'shipping'"
+        (click)="setTab('shipping')"
+      >
+        Vận chuyển
+      </button>
+      <button
+        type="button"
+        class="admin-tab-btn"
+        [class.active]="activeTab() === 'notifications'"
+        (click)="setTab('notifications')"
+      >
+        Thông báo & Tự động hóa
+      </button>
+      <button
+        type="button"
+        class="admin-tab-btn"
+        [class.active]="activeTab() === 'security'"
+        (click)="setTab('security')"
+      >
+        Bảo mật & Phân quyền
+      </button>
+    </div>
+
+    <!-- Tab 1: General Settings -->
+    @if (activeTab() === 'general') {
+      <div>
+        <h2 style="font-size: 1.0625rem; font-weight: 700; color: #0f172a; margin: 0 0 1rem 0;">Thông tin nhận diện cửa hàng</h2>
+
+        <div class="admin-grid-2">
+          <div class="admin-form-group">
+            <label class="admin-label">Tên cửa hàng / Doanh nghiệp</label>
+            <input type="text" class="admin-input" [(ngModel)]="storeSettings().storeName" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Khẩu hiệu / Slogan</label>
+            <input type="text" class="admin-input" [(ngModel)]="storeSettings().slogan" />
+          </div>
+        </div>
+
+        <div class="admin-grid-3">
+          <div class="admin-form-group">
+            <label class="admin-label">Hotline tư vấn & CSKH</label>
+            <input type="text" class="admin-input" [(ngModel)]="storeSettings().hotline" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Email hỗ trợ kỹ thuật</label>
+            <input type="email" class="admin-input" [(ngModel)]="storeSettings().email" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Mã số thuế doanh nghiệp</label>
+            <input type="text" class="admin-input" [(ngModel)]="storeSettings().taxCode" />
+          </div>
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-label">Địa chỉ Showroom chính</label>
+          <input type="text" class="admin-input" [(ngModel)]="storeSettings().showroom" />
+        </div>
+
+        <div class="admin-form-group">
+          <label class="admin-label">Khung giờ hoạt động Showroom</label>
+          <input type="text" class="admin-input" [(ngModel)]="storeSettings().businessHours" />
+        </div>
+      </div>
+    }
+
+    <!-- Tab 2: Payment Settings -->
+    @if (activeTab() === 'payment') {
+      <div>
+        <h2 style="font-size: 1.0625rem; font-weight: 700; color: #0f172a; margin: 0 0 1rem 0;">Cấu hình cổng thanh toán</h2>
+
+        <!-- COD -->
+        <div style="padding: 1rem; border: 1px solid var(--color-border); border-radius: 0.5rem; margin-bottom: 1rem;">
+          <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-weight: 600; color: #0f172a;">
+            <input type="checkbox" [(ngModel)]="paymentSettings().enableCod" style="width: 1.125rem; height: 1.125rem;" />
+            Thanh toán tiền mặt khi nhận hàng (COD)
+          </label>
+          <p class="text-muted text-sm" style="margin: 0.25rem 0 0 1.875rem;">Cho phép khách hàng thanh toán trực tiếp cho nhân viên giao hàng sau khi nhận và kiểm tra linh kiện.</p>
+        </div>
+
+        <!-- Bank Transfer -->
+        <div style="padding: 1rem; border: 1px solid var(--color-border); border-radius: 0.5rem; margin-bottom: 1rem;">
+          <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-weight: 600; color: #0f172a; margin-bottom: 0.75rem;">
+            <input type="checkbox" [(ngModel)]="paymentSettings().enableBankTransfer" style="width: 1.125rem; height: 1.125rem;" />
+            Chuyển khoản trực tiếp qua ngân hàng (QR Code)
+          </label>
+          <div class="admin-grid-3" style="margin-top: 0.5rem; padding-left: 1.875rem;">
+            <div class="admin-form-group">
+              <label class="admin-label">Tên ngân hàng & Chi nhánh</label>
+              <input type="text" class="admin-input" [(ngModel)]="paymentSettings().bankName" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Số tài khoản nhận tiền</label>
+              <input type="text" class="admin-input font-mono" [(ngModel)]="paymentSettings().bankAccount" />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Tên chủ tài khoản</label>
+              <input type="text" class="admin-input" [(ngModel)]="paymentSettings().bankOwner" />
+            </div>
+          </div>
+        </div>
+
+        <!-- VNPay -->
+        <div style="padding: 1rem; border: 1px solid var(--color-border); border-radius: 0.5rem;">
+          <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-weight: 600; color: #0f172a;">
+            <input type="checkbox" [(ngModel)]="paymentSettings().enableVNPay" style="width: 1.125rem; height: 1.125rem;" />
+            Cổng thanh toán VNPay QR / Thẻ ATM & Quốc tế
+          </label>
+          <div class="admin-form-group" style="margin-top: 0.75rem; padding-left: 1.875rem; max-width: 320px;">
+            <label class="admin-label">Mã định danh Merchant (TMN Code)</label>
+            <input type="text" class="admin-input font-mono" [(ngModel)]="paymentSettings().vnpayTmnCode" />
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 3: Shipping Settings -->
+    @if (activeTab() === 'shipping') {
+      <div>
+        <h2 style="font-size: 1.0625rem; font-weight: 700; color: #0f172a; margin: 0 0 1rem 0;">Chính sách phí vận chuyển</h2>
+
+        <div class="admin-grid-2" style="margin-bottom: 1rem;">
+          <div class="admin-form-group">
+            <label class="admin-label">Đơn vị vận chuyển đối tác mặc định</label>
+            <select class="admin-select" [(ngModel)]="shippingSettings().defaultCarrier">
+              <option value="Giao Hàng Nhanh (GHN)">Giao Hàng Nhanh (GHN)</option>
+              <option value="Viettel Post">Viettel Post</option>
+              <option value="Giao Hàng Tiết Kiệm (GHTK)">Giao Hàng Tiết Kiệm (GHTK)</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Hạn mức miễn phí vận chuyển (VNĐ)</label>
+            <input type="number" class="admin-input" [(ngModel)]="shippingSettings().freeShipThreshold" />
+            <small class="text-muted" style="margin-top: 4px;">Đơn hàng trên mức này sẽ tự động miễn phí vận chuyển toàn quốc.</small>
+          </div>
+        </div>
+
+        <div class="admin-grid-2">
+          <div class="admin-form-group">
+            <label class="admin-label">Phí giao hàng tiêu chuẩn (Toàn quốc)</label>
+            <input type="number" class="admin-input" [(ngModel)]="shippingSettings().standardFee" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Phí giao hàng hỏa tốc (Nội thành 2h)</label>
+            <input type="number" class="admin-input" [(ngModel)]="shippingSettings().expressFee" />
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 4: Notifications -->
+    @if (activeTab() === 'notifications') {
+      <div>
+        <h2 style="font-size: 1.0625rem; font-weight: 700; color: #0f172a; margin: 0 0 1rem 0;">Thông báo tự động & Cảnh báo quản trị</h2>
+
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+          <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+            <input type="checkbox" [(ngModel)]="notificationSettings().notifyNewOrderEmail" style="width: 1.125rem; height: 1.125rem;" />
+            <span style="font-weight: 600; color: #0f172a;">Gửi email ngay khi có đơn hàng mới phát sinh</span>
+          </label>
+
+          <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+            <input type="checkbox" [(ngModel)]="notificationSettings().notifyLowStockEmail" style="width: 1.125rem; height: 1.125rem;" />
+            <span style="font-weight: 600; color: #0f172a;">Cảnh báo email khi sản phẩm sắp hết tồn kho (dưới mức tối thiểu)</span>
+          </label>
+
+          <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+            <input type="checkbox" [(ngModel)]="notificationSettings().notifyTelegramBot" style="width: 1.125rem; height: 1.125rem;" />
+            <span style="font-weight: 600; color: #0f172a;">Bắn thông báo qua kênh Telegram nội bộ phòng kinh doanh</span>
+          </label>
+
+          @if (notificationSettings().notifyTelegramBot) {
+            <div class="admin-form-group" style="padding-left: 1.875rem; max-width: 350px;">
+              <label class="admin-label">Telegram Group Chat ID</label>
+              <input type="text" class="admin-input font-mono" [(ngModel)]="notificationSettings().telegramChatId" />
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Tab 5: Security -->
+    @if (activeTab() === 'security') {
+      <div>
+        <h2 style="font-size: 1.0625rem; font-weight: 700; color: #0f172a; margin: 0 0 1rem 0;">Bảo mật & Phân quyền tài khoản</h2>
+
+        <div class="admin-grid-2" style="margin-bottom: 1.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-label">Mật khẩu hiện tại</label>
+            <input type="password" class="admin-input" placeholder="••••••••" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Mật khẩu mới</label>
+            <input type="password" class="admin-input" placeholder="Tối thiểu 8 ký tự, gồm số và ký tự đặc biệt" />
+          </div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px solid var(--color-border);">
+          <div style="font-weight: 700; color: #0f172a; margin-bottom: 0.25rem;">Xác thực 2 bước (2FA Google Authenticator)</div>
+          <p class="text-sm text-muted" style="margin: 0 0 0.75rem 0;">Tăng cường bảo vệ tài khoản quản trị viên trước các truy cập trái phép.</p>
+          <button type="button" class="btn btn-secondary" style="font-size: 0.8125rem;">
+            Thiết lập 2FA ngay
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>

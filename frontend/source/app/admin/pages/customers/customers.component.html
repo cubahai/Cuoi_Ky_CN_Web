@@ -1,0 +1,229 @@
+<div class="admin-page-container">
+  <!-- Header Row -->
+  <div class="admin-header-row">
+    <div class="admin-title-group">
+      <h1>Quản lý Khách hàng & Thành viên</h1>
+      <p>Dữ liệu khách hàng mua sắm, tích lũy điểm và hạng thành viên PcMarket</p>
+    </div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="admin-card">
+    <!-- Filter Bar -->
+    <div class="admin-filter-bar">
+      <div class="admin-filter-group">
+        <!-- Search -->
+        <input
+          type="text"
+          class="admin-input"
+          placeholder="Tìm theo tên, email, SĐT, mã khách..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          style="min-width: 280px;"
+        />
+
+        <!-- Tier Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedTier()"
+          (ngModelChange)="selectedTier.set($event)"
+        >
+          <option value="all">Tất cả hạng thành viên</option>
+          <option value="Diamond">Hạng Kim Cương (Diamond)</option>
+          <option value="Gold">Hạng Vàng (Gold)</option>
+          <option value="Silver">Hạng Bạc (Silver)</option>
+          <option value="Standard">Thành viên thường</option>
+        </select>
+
+        <!-- Status Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event)"
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">Đang hoạt động</option>
+          <option value="blocked">Đã bị khóa</option>
+        </select>
+      </div>
+
+      <div class="text-muted text-sm">
+        Hiển thị <strong>{{ filteredCustomers().length }}</strong> khách hàng
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã KH</th>
+            <th>Họ và tên</th>
+            <th>Liên hệ (Email / SĐT)</th>
+            <th>Hạng thẻ</th>
+            <th>Tổng chi tiêu</th>
+            <th>Đơn hàng</th>
+            <th>Ngày tham gia</th>
+            <th>Trạng thái</th>
+            <th style="text-align: right;">Hành động</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cust of filteredCustomers(); track cust.id) {
+            <tr>
+              <td class="font-mono text-sm font-bold text-primary">{{ cust.id }}</td>
+              <td>
+                <div style="font-weight: 600; color: #0f172a;">{{ cust.name }}</div>
+              </td>
+              <td>
+                <div class="text-sm text-dark">{{ cust.email }}</div>
+                <div class="text-muted text-sm">{{ cust.phone }}</div>
+              </td>
+              <td>
+                @if (cust.tier === 'Diamond') {
+                  <span class="badge-tag" style="background-color: #fdf4ff; color: #a21caf; border: 1px solid #f0abfc;">💎 Kim Cương</span>
+                } @else if (cust.tier === 'Gold') {
+                  <span class="badge-tag" style="background-color: #fefce8; color: #a16207; border: 1px solid #fef08a;">🥇 Vàng</span>
+                } @else if (cust.tier === 'Silver') {
+                  <span class="badge-tag" style="background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;">🥈 Bạc</span>
+                } @else {
+                  <span class="badge-tag">Chuẩn</span>
+                }
+              </td>
+              <td>
+                <div style="font-weight: 700; color: #0f172a;">{{ formatVnd(cust.totalSpent) }}</div>
+              </td>
+              <td style="font-weight: 600;">{{ cust.ordersCount }} đơn</td>
+              <td class="text-sm text-muted">{{ cust.joinDate }}</td>
+              <td>
+                @if (cust.status === 'active') {
+                  <span class="status-badge completed">Hoạt động</span>
+                } @else {
+                  <span class="status-badge" style="background-color: #fef2f2; color: #b91c1c;">Bị khóa</span>
+                }
+              </td>
+              <td style="text-align: right;">
+                <div style="display: inline-flex; gap: 4px;">
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    style="padding: 0.375rem 0.625rem; font-size: 0.8125rem;"
+                    (click)="openDetailModal(cust)"
+                  >
+                    Xem
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    [class.danger]="cust.status === 'active'"
+                    (click)="toggleCustomerStatus(cust)"
+                    [title]="cust.status === 'active' ? 'Khóa tài khoản' : 'Mở khóa tài khoản'"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      @if (cust.status === 'active') {
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                      } @else {
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+                      }
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="9">
+                <div class="empty-state">
+                  <div class="empty-state-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                      <circle cx="9" cy="7" r="4"/>
+                      <line x1="17" y1="8" x2="23" y2="14"/>
+                      <line x1="23" y1="8" x2="17" y2="14"/>
+                    </svg>
+                  </div>
+                  <p class="empty-state-text">Không tìm thấy khách hàng nào khớp tìm kiếm.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Customer Detail Modal -->
+  @if (isDetailModalOpen() && viewingCustomer(); as c) {
+    <div class="admin-modal-backdrop" (click)="closeDetailModal()" (keydown.escape)="closeDetailModal()" tabindex="0" role="dialog" aria-modal="true">
+      <div class="admin-modal" (click)="$event.stopPropagation()">
+        <div class="admin-modal-header">
+          <h2 class="admin-modal-title">Hồ sơ khách hàng: {{ c.name }}</h2>
+          <button type="button" class="admin-modal-close" (click)="closeDetailModal()" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="admin-modal-body">
+          <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
+            <div style="width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 700;">
+              {{ c.name.charAt(0) }}
+            </div>
+            <div>
+              <div style="font-size: 1.125rem; font-weight: 700; color: #0f172a;">{{ c.name }}</div>
+              <div class="text-sm text-muted">Mã: {{ c.id }} • Tham gia từ: {{ c.joinDate }}</div>
+            </div>
+          </div>
+
+          <div class="admin-grid-3" style="margin-bottom: 1.25rem;">
+            <div style="background: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--color-border); text-align: center;">
+              <div class="text-sm text-muted">Hạng thành viên</div>
+              <div style="font-weight: 700; color: #0f172a; margin-top: 0.25rem;">{{ c.tier }}</div>
+            </div>
+            <div style="background: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--color-border); text-align: center;">
+              <div class="text-sm text-muted">Tổng chi tiêu</div>
+              <div style="font-weight: 700; color: #2563eb; margin-top: 0.25rem;">{{ formatVnd(c.totalSpent) }}</div>
+            </div>
+            <div style="background: #f8fafc; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--color-border); text-align: center;">
+              <div class="text-sm text-muted">Đơn hoàn tất</div>
+              <div style="font-weight: 700; color: #15803d; margin-top: 0.25rem;">{{ c.ordersCount }} đơn</div>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Email liên hệ:</label>
+            <div class="text-dark font-medium">{{ c.email }}</div>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Số điện thoại:</label>
+            <div class="text-dark font-medium">{{ c.phone }}</div>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Địa chỉ giao hàng mặc định:</label>
+            <div class="text-dark">{{ c.address }}</div>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-label">Lần đặt hàng gần nhất:</label>
+            <div class="text-muted text-sm">{{ c.lastOrder }}</div>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [style.color]="c.status === 'active' ? '#dc2626' : '#16a34a'"
+            (click)="toggleCustomerStatus(c)"
+          >
+            {{ c.status === 'active' ? 'Khóa tài khoản này' : 'Mở khóa tài khoản' }}
+          </button>
+          <button type="button" class="btn btn-primary" (click)="closeDetailModal()">Đóng</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

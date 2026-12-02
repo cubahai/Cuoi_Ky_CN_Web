@@ -1,0 +1,236 @@
+<div class="admin-page-container">
+  <!-- Header Row -->
+  <div class="admin-header-row">
+    <div class="admin-title-group">
+      <h1>Quản lý Kho & Tồn kho Linh kiện</h1>
+      <p>Theo dõi vị trí lưu kho, số lượng tồn thực tế và tạo phiếu nhập hàng</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openStockInModal()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      Tạo phiếu nhập kho
+    </button>
+  </div>
+
+  <!-- Inventory Stats Cards -->
+  <div class="admin-grid-4">
+    <div class="admin-card">
+      <div class="text-sm text-muted font-semibold">TỔNG GIÁ TRỊ KHO HÀNG</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: #2563eb; margin: 0.375rem 0;">
+        {{ formatVnd(totalInventoryValue()) }}
+      </div>
+      <div class="text-sm text-muted">Tính theo giá vốn nhập nhà phân phối</div>
+    </div>
+
+    <div class="admin-card">
+      <div class="text-sm text-muted font-semibold">TỔNG SỐ LƯỢNG LINH KIỆN</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: #0f172a; margin: 0.375rem 0;">
+        {{ totalStockCount() }} cái
+      </div>
+      <div class="text-sm text-muted">Phân bổ trên 8 danh mục phần cứng</div>
+    </div>
+
+    <div class="admin-card">
+      <div class="text-sm text-muted font-semibold">CẢNH BÁO SẮP HẾT HÀNG</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: #d97706; margin: 0.375rem 0;">
+        {{ lowStockItems().length }} linh kiện
+      </div>
+      <div class="text-sm text-muted">Thấp hơn định mức tối thiểu an toàn</div>
+    </div>
+
+    <div class="admin-card">
+      <div class="text-sm text-muted font-semibold">ĐÃ HẾT HÀNG (OUT OF STOCK)</div>
+      <div style="font-size: 1.5rem; font-weight: 700; color: #dc2626; margin: 0.375rem 0;">
+        {{ outOfStockItems().length }} sản phẩm
+      </div>
+      <div class="text-sm text-muted">Cần liên hệ NPP đặt hàng gấp</div>
+    </div>
+  </div>
+
+  <!-- Inventory Table Card -->
+  <div class="admin-card">
+    <div class="admin-filter-bar">
+      <div class="admin-filter-group">
+        <!-- Search -->
+        <input
+          type="text"
+          class="admin-input"
+          placeholder="Tìm theo mã SKU, tên linh kiện, vị trí kệ..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          style="min-width: 280px;"
+        />
+
+        <!-- Category -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedCategory()"
+          (ngModelChange)="selectedCategory.set($event)"
+        >
+          <option value="all">Tất cả danh mục</option>
+          <option value="VGA">VGA</option>
+          <option value="CPU">CPU</option>
+          <option value="Mainboard">Mainboard</option>
+          <option value="RAM">RAM</option>
+          <option value="SSD">SSD</option>
+          <option value="PSU">PSU</option>
+        </select>
+
+        <!-- Stock Status -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedStockStatus()"
+          (ngModelChange)="selectedStockStatus.set($event)"
+        >
+          <option value="all">Tất cả mức tồn</option>
+          <option value="normal">Tồn kho an toàn</option>
+          <option value="low">Sắp hết hàng</option>
+          <option value="out">Hết hàng (0)</option>
+        </select>
+      </div>
+
+      <div class="text-muted text-sm">
+        Hiển thị <strong>{{ filteredInventory().length }}</strong> linh kiện trong kho
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã SKU</th>
+            <th>Tên linh kiện</th>
+            <th>Vị trí kệ kho</th>
+            <th>Số lượng tồn</th>
+            <th>Định mức (Min/Max)</th>
+            <th>Giá vốn nhập</th>
+            <th>Nhà phân phối (NPP)</th>
+            <th>Cập nhật gần nhất</th>
+            <th style="text-align: right;">Hành động</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredInventory(); track item.sku) {
+            <tr>
+              <td class="font-mono text-sm font-bold text-primary">{{ item.sku }}</td>
+              <td>
+                <div style="font-weight: 600; color: #0f172a;">{{ item.name }}</div>
+                <span class="badge-tag category">{{ item.category }}</span>
+              </td>
+              <td class="text-sm font-medium text-dark">{{ item.location }}</td>
+              <td>
+                <span
+                  style="font-size: 1rem; font-weight: 700;"
+                  [style.color]="item.currentStock === 0 ? '#dc2626' : (item.currentStock <= item.minStock ? '#d97706' : '#16a34a')"
+                >
+                  {{ item.currentStock }} cái
+                </span>
+              </td>
+              <td class="text-sm text-muted">
+                Min: <strong>{{ item.minStock }}</strong> / Max: {{ item.maxStock }}
+              </td>
+              <td class="font-semibold text-dark">{{ formatVnd(item.unitCost) }}</td>
+              <td class="text-sm text-muted">{{ item.supplier }}</td>
+              <td class="text-sm text-muted">{{ item.lastRestocked }}</td>
+              <td style="text-align: right;">
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  style="padding: 0.375rem 0.625rem; font-size: 0.8125rem;"
+                  (click)="openStockInModal(item)"
+                >
+                  + Nhập thêm
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="9">
+                <div class="empty-state">
+                  <p class="empty-state-text">Không tìm thấy linh kiện nào trong kho.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Stock In Modal Dialog -->
+  @if (isStockInModalOpen()) {
+    <div class="admin-modal-backdrop" (click)="closeStockInModal()" (keydown.escape)="closeStockInModal()" tabindex="0" role="dialog" aria-modal="true">
+      <div class="admin-modal" (click)="$event.stopPropagation()">
+        <div class="admin-modal-header">
+          <h2 class="admin-modal-title">Tạo phiếu nhập linh kiện vào kho</h2>
+          <button type="button" class="admin-modal-close" (click)="closeStockInModal()" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="admin-modal-body">
+          <div class="admin-form-group">
+            <label class="admin-label">Chọn linh kiện cần nhập kho</label>
+            <select class="admin-select" [(ngModel)]="stockInForm().sku">
+              @for (item of inventoryList(); track item.sku) {
+                <option [value]="item.sku">[{{ item.sku }}] - {{ item.name }} (Hiện có: {{ item.currentStock }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-label">Số lượng nhập thêm <span style="color: #dc2626;">*</span></label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="VD: 10"
+                [(ngModel)]="stockInForm().quantity"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Giá vốn đơn vị (VNĐ)</label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="VD: 31000000"
+                [(ngModel)]="stockInForm().unitCost"
+              />
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Nhà cung cấp / Phân phối (NPP)</label>
+            <input
+              type="text"
+              class="admin-input"
+              placeholder="VD: Viễn Sơn Distribution, Synnex FPT..."
+              [(ngModel)]="stockInForm().supplier"
+            />
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Ghi chú phiếu nhập</label>
+            <textarea
+              class="admin-textarea"
+              rows="2"
+              placeholder="VD: Nhập lô hàng đợt 2 tháng 11, kèm tem bảo hành chính hãng..."
+              [(ngModel)]="stockInForm().notes"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeStockInModal()">Hủy</button>
+          <button type="button" class="btn btn-primary" (click)="submitStockIn()">Xác nhận nhập kho</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,394 @@
+<div class="admin-page-container">
+  <!-- Header Row -->
+  <div class="admin-header-row">
+    <div class="admin-title-group">
+      <h1>Quản lý Sản phẩm & Linh kiện PC</h1>
+      <p>Danh mục phần cứng, CPU, VGA, Bo mạch chủ, Ổ cứng và phụ kiện máy tính</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openAddModal()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      Thêm sản phẩm mới
+    </button>
+  </div>
+
+  <!-- Main Card with Filters and Table -->
+  <div class="admin-card">
+    <!-- Filter Bar -->
+    <div class="admin-filter-bar">
+      <div class="admin-filter-group">
+        <!-- Search -->
+        <input
+          type="text"
+          class="admin-input"
+          placeholder="Tìm theo tên linh kiện, mã SKU, thông số..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+          style="min-width: 280px;"
+        />
+
+        <!-- Category Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedCategory()"
+          (ngModelChange)="selectedCategory.set($event)"
+        >
+          <option value="all">Tất cả danh mục</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+
+        <!-- Brand Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedBrand()"
+          (ngModelChange)="selectedBrand.set($event)"
+        >
+          <option value="all">Tất cả thương hiệu</option>
+          @for (b of brands; track b) {
+            <option [value]="b">{{ b }}</option>
+          }
+        </select>
+
+        <!-- Status Filter -->
+        <select
+          class="admin-select"
+          [ngModel]="selectedStatus()"
+          (ngModelChange)="selectedStatus.set($event)"
+        >
+          <option value="all">Tất cả trạng thái</option>
+          <option value="active">Đang kinh doanh</option>
+          <option value="out_of_stock">Hết hàng</option>
+          <option value="draft">Bản nháp / Tạm ẩn</option>
+        </select>
+      </div>
+
+      <div class="text-muted text-sm">
+        Hiển thị <strong>{{ filteredProducts().length }}</strong> / {{ productList().length }} sản phẩm
+      </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Mã SKU</th>
+            <th>Tên linh kiện & Thông số</th>
+            <th>Phân loại</th>
+            <th>Giá niêm yết</th>
+            <th>Tồn kho</th>
+            <th>Bảo hành</th>
+            <th>Trạng thái</th>
+            <th style="text-align: right;">Hành động</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredProducts(); track item.id) {
+            <tr>
+              <!-- SKU -->
+              <td class="font-mono font-bold text-primary text-sm">{{ item.id }}</td>
+
+              <!-- Name & Specs -->
+              <td>
+                <div class="product-cell">
+                  <div class="product-thumb-mini">
+                    @if (item.imageUrl) {
+                      <img [src]="item.imageUrl" [alt]="item.name" loading="lazy" />
+                    } @else {
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                      </svg>
+                    }
+                  </div>
+                  <div class="product-cell-info">
+                    <div style="font-weight: 600; color: #0f172a; margin-bottom: 2px;">{{ item.name }}</div>
+                    <div class="text-muted text-sm" style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                      {{ item.specs }}
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Category & Brand -->
+              <td>
+                <div style="display: flex; gap: 4px; flex-wrap: wrap;">
+                  <span class="badge-tag category">{{ item.category }}</span>
+                  <span class="badge-tag brand">{{ item.brand }}</span>
+                </div>
+              </td>
+
+              <!-- Price -->
+              <td>
+                <div style="font-weight: 700; color: #0f172a;">{{ formatVnd(item.price) }}</div>
+                @if (item.originalPrice > item.price) {
+                  <div style="font-size: 0.75rem; text-decoration: line-through; color: #64748b;">
+                    {{ formatVnd(item.originalPrice) }}
+                  </div>
+                }
+              </td>
+
+              <!-- Stock -->
+              <td>
+                <span [style.color]="item.stock === 0 ? '#b91c1c' : (item.stock < 5 ? '#b45309' : '#15803d')" style="font-weight: 600;">
+                  {{ item.stock }} cái
+                </span>
+              </td>
+
+              <!-- Warranty -->
+              <td class="text-sm text-muted">{{ item.warranty }}</td>
+
+              <!-- Status -->
+              <td>
+                @if (item.status === 'active') {
+                  <span class="status-badge completed">Đang bán</span>
+                } @else if (item.status === 'out_of_stock') {
+                  <span class="status-badge pending">Hết hàng</span>
+                } @else {
+                  <span class="status-badge" style="background-color: #f1f5f9; color: #475569;">Tạm ẩn</span>
+                }
+              </td>
+
+              <!-- Actions -->
+              <td style="text-align: right;">
+                <div style="display: inline-flex; gap: 4px;">
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    (click)="openEditModal(item)"
+                    title="Chỉnh sửa sản phẩm"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon"
+                    (click)="toggleStatus(item)"
+                    [title]="item.status === 'active' ? 'Ẩn sản phẩm' : 'Kích hoạt bán'"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      @if (item.status === 'active') {
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                        <line x1="1" y1="1" x2="23" y2="23"/>
+                      } @else {
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      }
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon danger"
+                    (click)="deleteProduct(item.id)"
+                    title="Xóa sản phẩm"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"/>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <div class="empty-state-icon">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <circle cx="11" cy="11" r="8"/>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                  </div>
+                  <p class="empty-state-text">Không tìm thấy linh kiện nào khớp với bộ lọc.</p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add/Edit Product Modal Dialog -->
+  @if (isModalOpen()) {
+    <div class="admin-modal-backdrop" (click)="closeModal()" (keydown.escape)="closeModal()" tabindex="0" role="dialog" aria-modal="true">
+      <div class="admin-modal modal-lg" (click)="$event.stopPropagation()">
+        <div class="admin-modal-header">
+          <h2 class="admin-modal-title">{{ isEditing() ? 'Cập nhật linh kiện PC' : 'Thêm linh kiện mới' }}</h2>
+          <button type="button" class="admin-modal-close" (click)="closeModal()" aria-label="Đóng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="admin-modal-body">
+          <div class="admin-form-group">
+            <label class="admin-label">Tên linh kiện / Sản phẩm <span style="color: #dc2626;">*</span></label>
+            <input
+              type="text"
+              class="admin-input"
+              placeholder="VD: VGA ASUS ROG Strix GeForce RTX 4080 16GB"
+              [(ngModel)]="formData().name"
+            />
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-label">Danh mục linh kiện</label>
+              <select class="admin-select" [(ngModel)]="formData().category">
+                @for (c of categories; track c) {
+                  <option [value]="c">{{ c }}</option>
+                }
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Hãng sản xuất (Brand)</label>
+              <select class="admin-select" [(ngModel)]="formData().brand">
+                @for (b of brands; track b) {
+                  <option [value]="b">{{ b }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-grid-3">
+            <div class="admin-form-group">
+              <label class="admin-label">Giá bán (VNĐ) <span style="color: #dc2626;">*</span></label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="VD: 34500000"
+                [(ngModel)]="formData().price"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Giá gốc / Khuyến mãi</label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="VD: 37900000"
+                [(ngModel)]="formData().originalPrice"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Số lượng tồn kho</label>
+              <input
+                type="number"
+                class="admin-input"
+                placeholder="10"
+                [(ngModel)]="formData().stock"
+              />
+            </div>
+          </div>
+
+          <div class="admin-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-label">Thời hạn bảo hành</label>
+              <input
+                type="text"
+                class="admin-input"
+                placeholder="VD: 36 tháng"
+                [(ngModel)]="formData().warranty"
+              />
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-label">Trạng thái hiển thị</label>
+              <select class="admin-select" [(ngModel)]="formData().status">
+                <option value="active">Đang kinh doanh (Bật bán)</option>
+                <option value="out_of_stock">Tạm hết hàng</option>
+                <option value="draft">Bản nháp (Ẩn)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Thông số kỹ thuật tóm tắt</label>
+            <textarea
+              class="admin-textarea"
+              rows="3"
+              placeholder="VD: 16GB GDDR6X, 256-bit, Boost Clock 2535 MHz, chuẩn PCIe 4.0..."
+              [(ngModel)]="formData().specs"
+            ></textarea>
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-label">Hình ảnh sản phẩm</label>
+            <div class="image-upload-card">
+              @if (formData().imageUrl) {
+                <div class="image-preview-box">
+                  <img [src]="formData().imageUrl" alt="Xem trước ảnh sản phẩm" class="image-preview-img" />
+                  <div class="image-preview-actions">
+                    <label class="btn btn-secondary btn-sm" [class.disabled]="isUploadingImage()">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        hidden
+                        [disabled]="isUploadingImage()"
+                        (change)="onImageFileSelected($event)"
+                      />
+                      {{ isUploadingImage() ? 'Đang tải...' : 'Đổi ảnh' }}
+                    </label>
+                    <button type="button" class="btn btn-danger-outline btn-sm" (click)="removeImage()" [disabled]="isUploadingImage()">
+                      Xóa ảnh
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <label class="image-dropzone" [class.uploading]="isUploadingImage()">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/gif"
+                    hidden
+                    [disabled]="isUploadingImage()"
+                    (change)="onImageFileSelected($event)"
+                  />
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span class="dropzone-title">
+                    {{ isUploadingImage() ? 'Đang tải ảnh lên...' : 'Chọn ảnh từ máy tính' }}
+                  </span>
+                  <span class="dropzone-hint">Hỗ trợ JPG, PNG, WEBP, GIF (tối đa 5MB)</span>
+                </label>
+              }
+
+              <div class="image-url-row">
+                <span class="image-url-label">Hoặc dán URL ảnh:</span>
+                <input
+                  type="url"
+                  class="admin-input"
+                  placeholder="https://example.com/product-image.jpg"
+                  [(ngModel)]="formData().imageUrl"
+                />
+              </div>
+
+              @if (uploadError()) {
+                <p class="image-upload-error" role="alert">{{ uploadError() }}</p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Hủy</button>
+          <button type="button" class="btn btn-primary" (click)="saveProduct()" [disabled]="isUploadingImage()">
+            {{ isUploadingImage() ? 'Đang tải ảnh...' : (isEditing() ? 'Cập nhật' : 'Thêm sản phẩm') }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
