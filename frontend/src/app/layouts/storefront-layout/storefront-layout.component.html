@@ -1,326 +1,595 @@
 <div class="storefront-shell">
-  <!-- Top Announcement Strip -->
-  <div class="top-strip" role="region" aria-label="Thông tin hỗ trợ">
-    <div class="container top-strip-inner">
-      <div class="top-strip-left">
-        <span>Linh kiện PC chính hãng • Bảo hành 1 đổi 1 tại chỗ</span>
-      </div>
-      <div class="top-strip-right">
-        <a href="#pc-builder-section" (click)="$event.preventDefault(); scrollToSection('pc-builder-section')">
-          Kiểm tra tương thích AI
-        </a>
-        <span class="strip-sep" aria-hidden="true">|</span>
-        <a routerLink="/admin">Admin Console</a>
-      </div>
-    </div>
-  </div>
 
-  <!-- Sticky Main Header -->
+  <!-- HEADER -->
   <header class="sf-header">
-    <div class="container sf-header-inner">
-      <div class="sf-brand-group">
-        <button
-          type="button"
-          class="mobile-menu-btn"
-          (click)="toggleMobileMenu()"
-          [attr.aria-expanded]="isMobileMenuOpen()"
-          aria-label="Mở menu danh mục"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6" />
-            <line x1="3" y1="12" x2="21" y2="12" />
-            <line x1="3" y1="18" x2="21" y2="18" />
+
+    <div class="container row">
+
+      <!-- Menu điện thoại -->
+      <button
+        type="button"
+        class="hamb"
+        aria-label="Mở danh mục"
+        (click)="mobile.set(true)"
+      >
+        ☰
+      </button>
+
+      <!-- Logo -->
+      <a
+        class="sf-logo"
+        routerLink="/"
+        aria-label="Trang chủ PcMarket"
+      >
+
+        <span class="sf-logo-mark">
+
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+
+            <rect
+              x="4"
+              y="4"
+              width="16"
+              height="16"
+              rx="2"
+            />
+
+            <path
+              d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"
+            />
+
           </svg>
-        </button>
 
-        <a routerLink="/" class="sf-logo" aria-label="Trang chủ PcMarket">
-          <span class="sf-logo-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="4" width="16" height="16" rx="2" />
-              <rect x="9" y="9" width="6" height="6" />
-              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-            </svg>
-          </span>
-          <span class="sf-logo-text">Pc<strong>Market</strong></span>
-        </a>
-      </div>
+        </span>
 
-      <!-- Search Form -->
-      <form class="sf-search-form" (ngSubmit)="onHeaderSearchSubmit()" role="search">
-        <label for="sf-global-search" class="sr-only">Tìm kiếm linh kiện PC</label>
-        <svg class="sf-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
-        </svg>
+        <span class="sf-logo-text">
+          Pc<strong>Market</strong>
+        </span>
+
+      </a>
+
+      <!-- Thanh tìm kiếm sản phẩm -->
+      <form
+        role="search"
+        (ngSubmit)="products('', search)"
+      >
+
         <input
           id="sf-global-search"
           type="search"
-          class="sf-search-input"
-          placeholder="Tìm CPU, RTX 4070, RAM DDR5, Mainboard..."
-          [ngModel]="headerSearch()"
-          (ngModelChange)="headerSearch.set($event)"
-          name="headerSearch"
+          name="search"
+          [(ngModel)]="search"
+          aria-label="Tìm linh kiện"
+          placeholder="Tìm CPU, RTX 4070, RAM DDR5, Mainboard…"
         />
-        <button type="submit" class="sf-search-submit">Tìm</button>
+
+        <button
+          class="sf-search-submit"
+          type="submit"
+        >
+          Tìm
+        </button>
+
       </form>
 
-      <!-- Header Actions -->
-      <div class="sf-actions">
-        <button
-          type="button"
-          class="sf-builder-btn"
-          (click)="scrollToSection('pc-builder-section')"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 2L2 7l10 5 10-5-10-5z" />
-            <path d="M2 17l10 5 10-5" />
-            <path d="M2 12l10 5 10-5" />
-          </svg>
-          <span>PC Builder AI</span>
-        </button>
+      <!-- Giỏ hàng -->
+      <button
+        type="button"
+        class="sf-cart-btn"
+        (click)="cartService.openDrawer()"
+        aria-label="Mở giỏ hàng"
+      >
 
-        <button
-          type="button"
-          class="sf-cart-btn"
-          (click)="cartService.openDrawer()"
-          aria-label="Mở giỏ hàng"
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="9" cy="21" r="1" />
-            <circle cx="20" cy="21" r="1" />
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-          </svg>
-          <span class="sf-cart-label">Giỏ hàng</span>
-          <span class="sf-cart-count" [class.has-items]="cartService.totalItems() > 0">
-            {{ cartService.totalItems() }}
-          </span>
-        </button>
 
-        <a routerLink="/admin" class="sf-admin-link" title="Mở trang quản trị Admin">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="7" />
-            <rect x="14" y="3" width="7" height="7" />
-            <rect x="14" y="14" width="7" height="7" />
-            <rect x="3" y="14" width="7" height="7" />
-          </svg>
-          <span>Quản trị</span>
-        </a>
+          <circle cx="9" cy="21" r="1" />
+
+          <circle cx="20" cy="21" r="1" />
+
+          <path d="M1 1h4l3 15h12l3-10H6" />
+
+        </svg>
+
+        <span class="label">
+          Giỏ hàng
+        </span>
+
+        <b>
+          {{ cartService.totalItems() }}
+        </b>
+
+      </button>
+
+      <!-- Tài khoản -->
+      <div class="account">
+
+        @if (auth.session(); as session) {
+
+          <button
+            type="button"
+            id="account-btn"
+            (click)="account.set(!account())"
+            [attr.aria-expanded]="account()"
+            aria-label="Tài khoản"
+          >
+
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+
+              <circle cx="12" cy="7" r="4" />
+
+              <path d="M4 21v-2a8 6 0 0 1 16 0v2" />
+
+            </svg>
+
+            <span class="label">
+              {{ session.user.name || session.user.email }}
+            </span>
+
+            ▾
+
+          </button>
+
+          <!-- Dropdown tài khoản -->
+          @if (account()) {
+
+            <nav
+              class="drop"
+              aria-label="Tài khoản"
+              (click)="close()"
+            >
+
+              @if (session.user.role === 'user') {
+
+                <a routerLink="/profile">
+                  Thông tin cá nhân
+                </a>
+
+                <a
+                  routerLink="/profile"
+                  fragment="password"
+                >
+                  Đổi mật khẩu
+                </a>
+
+                <button type="button" disabled>
+                  Đơn mua
+                  <small>Sắp có</small>
+                </button>
+
+                <button type="button" disabled>
+                  Lịch sử mua
+                  <small>Sắp có</small>
+                </button>
+
+              }
+
+              <button
+                type="button"
+                class="logout"
+                (click)="logout()"
+              >
+                Đăng xuất
+              </button>
+
+            </nav>
+
+          }
+
+        } @else {
+
+          <a routerLink="/login">
+            Đăng nhập
+          </a>
+
+          <a
+            class="register"
+            routerLink="/register"
+          >
+            Đăng ký
+          </a>
+
+        }
+
       </div>
+
     </div>
 
-    <!-- Category Navigation Bar -->
-    <nav class="sf-category-bar" aria-label="Danh mục linh kiện">
-      <div class="container sf-category-scroll">
+    <!-- Thanh danh mục -->
+    <nav
+      class="container categories"
+      aria-label="Danh mục"
+    >
+
+      <button
+        type="button"
+        class="sf-cat-link"
+        (click)="products()"
+      >
+        Tất cả linh kiện
+      </button>
+
+      @for (cat of categories; track cat) {
+
         <button
           type="button"
           class="sf-cat-link"
-          (click)="scrollToSection('catalog-section', 'all')"
+          (click)="products(cat)"
         >
-          Tất cả linh kiện
+          {{ cat }}
         </button>
-        @for (item of navCategories; track item.category) {
-          <button
-            type="button"
-            class="sf-cat-link"
-            (click)="scrollToSection('catalog-section', item.category)"
-          >
-            {{ item.label }}
-          </button>
-        }
-      </div>
+
+      }
+
     </nav>
+
   </header>
 
-  <!-- Mobile Navigation Drawer -->
-  @if (isMobileMenuOpen()) {
-    <div class="mobile-drawer-backdrop" (click)="closeMobileMenu()" aria-hidden="true"></div>
-    <aside class="mobile-drawer" aria-label="Menu di động">
+  <!-- MENU ĐIỆN THOẠI -->
+  @if (mobile()) {
+
+    <div
+      class="mobile-drawer-backdrop"
+      (click)="close()"
+    ></div>
+
+    <aside class="mobile-drawer">
+
       <div class="mobile-drawer-head">
-        <span class="sf-logo-text">Pc<strong>Market</strong></span>
-        <button type="button" class="icon-close-btn" (click)="closeMobileMenu()" aria-label="Đóng menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        </button>
-      </div>
-      <div class="mobile-drawer-links">
-        <button type="button" class="mobile-nav-item" (click)="scrollToSection('catalog-section', 'all')">
-          Tất cả linh kiện
-        </button>
-        @for (item of navCategories; track item.category) {
-          <button type="button" class="mobile-nav-item" (click)="scrollToSection('catalog-section', item.category)">
-            {{ item.label }}
-          </button>
-        }
-        <hr class="mobile-nav-divider" />
-        <button type="button" class="mobile-nav-item highlight" (click)="scrollToSection('pc-builder-section')">
-          PC Builder AI
-        </button>
-        <a routerLink="/admin" class="mobile-nav-item" (click)="closeMobileMenu()">
-          Admin Console
-        </a>
-      </div>
-    </aside>
-  }
 
-  <!-- Main Content -->
-  <main class="sf-main">
-    <router-outlet />
-  </main>
+        <span class="sf-logo-text">
+          Pc<strong>Market</strong>
+        </span>
 
-  <!-- Footer -->
-  <footer class="sf-footer">
-    <div class="container sf-footer-grid">
-      <div class="sf-footer-brand">
-        <div class="sf-logo">
-          <span class="sf-logo-mark" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="4" width="16" height="16" rx="2" />
-              <rect x="9" y="9" width="6" height="6" />
-              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-            </svg>
-          </span>
-          <span class="sf-logo-text">Pc<strong>Market</strong></span>
-        </div>
-        <p class="sf-footer-desc">
-          Hệ thống cung cấp máy tính, linh kiện PC chính hãng và công cụ kiểm tra tương thích cấu hình cho game thủ, kỹ sư và doanh nghiệp.
-        </p>
-      </div>
-
-      <div class="sf-footer-col">
-        <h3>Danh mục chính</h3>
-        <ul>
-          <li><a href="#catalog-section" (click)="$event.preventDefault(); scrollToSection('catalog-section', 'CPU')">Vi xử lý (CPU)</a></li>
-          <li><a href="#catalog-section" (click)="$event.preventDefault(); scrollToSection('catalog-section', 'VGA')">Card đồ họa (VGA)</a></li>
-          <li><a href="#catalog-section" (click)="$event.preventDefault(); scrollToSection('catalog-section', 'Mainboard')">Bo mạch chủ (Mainboard)</a></li>
-          <li><a href="#catalog-section" (click)="$event.preventDefault(); scrollToSection('catalog-section', 'RAM')">Bộ nhớ (RAM) &amp; SSD</a></li>
-        </ul>
-      </div>
-
-      <div class="sf-footer-col">
-        <h3>Dịch vụ &amp; Hỗ trợ</h3>
-        <ul>
-          <li><a href="#pc-builder-section" (click)="$event.preventDefault(); scrollToSection('pc-builder-section')">PC Builder AI</a></li>
-          <li><a href="#trust-section" (click)="$event.preventDefault(); scrollToSection('trust-section')">Chính sách bảo hành 36T</a></li>
-          <li><a href="#trust-section" (click)="$event.preventDefault(); scrollToSection('trust-section')">Giao hàng hỏa tốc 2h</a></li>
-          <li><a routerLink="/admin">Hệ thống Quản trị (Admin)</a></li>
-        </ul>
-      </div>
-
-      <div class="sf-footer-col">
-        <h3>Kết nối hệ thống</h3>
-        <p class="sf-footer-meta">Hotline kỹ thuật: <strong>1900 6868</strong></p>
-        <p class="sf-footer-meta">Giờ làm việc: 08:30 – 21:00 hằng ngày</p>
-        <p class="sf-footer-meta">Email: support&#64;pcmarket.vn</p>
-      </div>
-    </div>
-
-    <div class="sf-footer-bottom">
-      <div class="container sf-footer-bottom-inner">
-        <span>&copy; 2026 PcMarket. Nền tảng Thương mại Điện tử Linh kiện PC.</span>
-        <span>Angular 22 • PostgreSQL 18 • Gemini AI</span>
-      </div>
-    </div>
-  </footer>
-
-  <!-- Slide-over Cart Drawer -->
-  @if (cartService.isDrawerOpen()) {
-    <div class="cart-backdrop" (click)="cartService.closeDrawer()" aria-hidden="true"></div>
-    <aside class="cart-drawer" role="dialog" aria-modal="true" aria-label="Giỏ hàng của bạn">
-      <div class="cart-drawer-header">
-        <h2>Giỏ hàng ({{ cartService.totalItems() }})</h2>
         <button
           type="button"
           class="icon-close-btn"
-          (click)="cartService.closeDrawer()"
-          aria-label="Đóng giỏ hàng"
+          aria-label="Đóng menu"
+          (click)="close()"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+          ✕
         </button>
+
       </div>
 
-      <div class="cart-drawer-body">
-        @if (cartService.items().length === 0) {
-          <div class="cart-empty">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-            <p class="cart-empty-title">Giỏ hàng đang trống</p>
-            <p class="cart-empty-sub">Chọn linh kiện từ danh mục hoặc gợi ý PC Builder để bắt đầu.</p>
-            <button type="button" class="btn btn-primary" (click)="cartService.closeDrawer(); scrollToSection('catalog-section')">
-              Xem linh kiện
-            </button>
-          </div>
-        } @else {
-          <ul class="cart-list">
-            @for (item of cartService.items(); track item.product.id) {
-              <li class="cart-item">
-                <div class="cart-item-info">
-                  <span class="cart-item-cat">{{ item.product.category }} • {{ item.product.brand }}</span>
-                  <h3 class="cart-item-name">{{ item.product.name }}</h3>
-                  <p class="cart-item-price">{{ formatVnd(item.product.price) }}</p>
-                </div>
-                <div class="cart-item-controls">
-                  <div class="qty-stepper">
-                    <button
-                      type="button"
-                      class="qty-btn"
-                      (click)="cartService.updateQuantity(item.product.id, item.quantity - 1)"
-                      aria-label="Giảm số lượng"
-                    >
-                      −
-                    </button>
-                    <span class="qty-val">{{ item.quantity }}</span>
-                    <button
-                      type="button"
-                      class="qty-btn"
-                      (click)="cartService.updateQuantity(item.product.id, item.quantity + 1)"
-                      [disabled]="item.quantity >= item.product.stock"
-                      aria-label="Tăng số lượng"
-                    >
-                      +
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    class="cart-remove-btn"
-                    (click)="cartService.removeItem(item.product.id)"
-                    aria-label="Xóa sản phẩm khỏi giỏ"
-                  >
-                    Xóa
-                  </button>
-                </div>
-              </li>
-            }
-          </ul>
+      <div class="mobile-drawer-links">
+
+        <button
+          type="button"
+          class="mobile-nav-item"
+          (click)="products()"
+        >
+          Tất cả linh kiện
+        </button>
+
+        @for (cat of categories; track cat) {
+
+          <button
+            type="button"
+            class="mobile-nav-item"
+            (click)="products(cat)"
+          >
+            {{ cat }}
+          </button>
+
         }
+
+        @if (!auth.session()) {
+
+          <a
+            class="mobile-nav-item"
+            routerLink="/login"
+          >
+            Đăng nhập
+          </a>
+
+          <a
+            class="mobile-nav-item"
+            routerLink="/register"
+          >
+            Đăng ký
+          </a>
+
+        }
+
       </div>
 
-      @if (cartService.items().length > 0) {
-        <div class="cart-drawer-footer">
-          @if (checkoutNotice()) {
-            <div class="checkout-notice" role="status">{{ checkoutNotice() }}</div>
-          }
-          <div class="cart-subtotal-row">
-            <span>Tạm tính</span>
-            <strong class="cart-subtotal-val">{{ formatVnd(cartService.subtotal()) }}</strong>
-          </div>
-          <div class="cart-footer-actions">
-            <button type="button" class="btn btn-secondary" (click)="cartService.clear()">
-              Xóa giỏ
-            </button>
-            <button type="button" class="btn btn-primary cart-checkout-btn" (click)="handleDemoCheckout()">
-              Tiến hành đặt hàng
-            </button>
-          </div>
-        </div>
-      }
     </aside>
+
   }
+
+  <!-- THÔNG BÁO GIỎ HÀNG -->
+  <dialog
+    #cartDialog
+    aria-labelledby="cart-title"
+    style="
+      margin: auto;
+      width: min(400px, 92vw);
+      border: 0;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 12px 60px #0003;
+    "
+    (cancel)="cartService.notice.set(null)"
+  >
+
+    @if (cartService.notice(); as n) {
+
+      <h2
+        id="cart-title"
+        style="margin: 0; font-size: 20px;"
+      >
+
+        {{
+          n.login
+            ? 'Yêu cầu đăng nhập'
+            : 'Giỏ hàng'
+        }}
+
+      </h2>
+
+      <p style="margin: 16px 0 24px;">
+        {{ n.message }}
+      </p>
+
+      <div
+        style="
+          display: flex;
+          justify-content: flex-end;
+          gap: 12px;
+        "
+      >
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cartService.notice.set(null)"
+        >
+          {{ n.login ? 'Để sau' : 'Đóng' }}
+        </button>
+
+        @if (n.login) {
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="loginForCart()"
+          >
+            Đăng nhập
+          </button>
+
+        }
+
+      </div>
+
+    }
+
+  </dialog>
+
+  <!-- NỘI DUNG CHÍNH -->
+  <main class="sf-main">
+
+    @if (auth.logoutWarning()) {
+
+      <div class="container" role="alert">
+
+        {{ auth.logoutWarning() }}
+
+        <button
+          type="button"
+          (click)="auth.logoutWarning.set('')"
+        >
+          Đóng
+        </button>
+
+      </div>
+
+    }
+
+    <router-outlet />
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="sf-footer">
+
+    <div class="container sf-footer-grid">
+
+      <div class="sf-footer-brand">
+
+        <div class="sf-logo">
+
+          <span
+            class="sf-logo-mark"
+            aria-hidden="true"
+          >
+
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+
+              <rect
+                x="4"
+                y="4"
+                width="16"
+                height="16"
+                rx="2"
+              />
+
+              <rect
+                x="9"
+                y="9"
+                width="6"
+                height="6"
+              />
+
+              <path
+                d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"
+              />
+
+            </svg>
+
+          </span>
+
+          <span class="sf-logo-text">
+            Pc<strong>Market</strong>
+          </span>
+
+        </div>
+
+        <p class="sf-footer-desc">
+          Hệ thống cung cấp máy tính, linh kiện PC chính hãng
+          cho game thủ, kỹ sư và doanh nghiệp.
+        </p>
+
+      </div>
+
+      <div class="sf-footer-col">
+
+        <h3>Danh mục chính</h3>
+
+        <ul>
+
+          <li>
+            <a
+              routerLink="/products"
+              [queryParams]="{ category: 'CPU' }"
+            >
+              Vi xử lý (CPU)
+            </a>
+          </li>
+
+          <li>
+            <a
+              routerLink="/products"
+              [queryParams]="{ category: 'VGA' }"
+            >
+              Card đồ họa (VGA)
+            </a>
+          </li>
+
+          <li>
+            <a
+              routerLink="/products"
+              [queryParams]="{ category: 'Mainboard' }"
+            >
+              Bo mạch chủ (Mainboard)
+            </a>
+          </li>
+
+          <li>
+            <a
+              routerLink="/products"
+              [queryParams]="{ category: 'RAM' }"
+            >
+              Bộ nhớ (RAM) &amp; SSD
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <div class="sf-footer-col">
+
+        <h3>Dịch vụ &amp; Hỗ trợ</h3>
+
+        <ul>
+
+          <li>
+            <a
+              href="#trust-section"
+              (click)="trust($event)"
+            >
+              Chính sách bảo hành 36T
+            </a>
+          </li>
+
+          <li>
+            <a
+              href="#trust-section"
+              (click)="trust($event)"
+            >
+              Giao hàng hỏa tốc 2h
+            </a>
+          </li>
+
+        </ul>
+
+      </div>
+
+      <div class="sf-footer-col">
+
+        <h3>Kết nối hệ thống</h3>
+
+        <p class="sf-footer-meta">
+          Hotline kỹ thuật:
+          <strong>1900 6868</strong>
+        </p>
+
+        <p class="sf-footer-meta">
+          Giờ làm việc: 08:30 – 21:00 hằng ngày
+        </p>
+
+        <p class="sf-footer-meta">
+          Email: support&#64;pcmarket.vn
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="sf-footer-bottom">
+
+      <div class="container sf-footer-bottom-inner">
+
+        <span>
+          &copy; 2026 PcMarket.
+          Nền tảng Thương mại Điện tử Linh kiện PC.
+        </span>
+
+        <span>
+          Angular 22 • PostgreSQL 18
+        </span>
+
+      </div>
+
+    </div>
+
+  </footer>
+
+  <!-- COMPONENT GIỎ HÀNG DẠNG TRƯỢT -->
+  @if (cartService.isDrawerOpen()) {
+
+    <app-cart-drawer />
+
+  }
+
 </div>

@@ -1,0 +1,377 @@
+<div class="sf-container account">
+
+  <div class="crumb">
+    <a routerLink="/">Trang chủ</a>
+    / Tài khoản của tôi
+  </div>
+
+  @if (error() && (!auth.session() || !info())) {
+
+    <p role="alert">{{ error() }}</p>
+
+  }
+
+  @if (!auth.session()) {
+
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+
+    <a
+      class="btn btn-primary"
+      routerLink="/login"
+    >
+      Đăng nhập lại
+    </a>
+
+  } @else if (info(); as p) {
+
+    <div class="columns">
+
+      <!-- MENU TÀI KHOẢN -->
+
+      <nav aria-label="Tài khoản của tôi">
+
+        <div class="identity">
+
+          <b aria-hidden="true">
+            {{ p.name.charAt(0).toUpperCase() }}
+          </b>
+
+          <strong>{{ p.name }}</strong>
+
+        </div>
+
+        <button
+          type="button"
+          [disabled]="busy()"
+          (click)="switchMode(false)"
+          [attr.aria-current]="
+            !tab() && !passwordMode()
+              ? 'page'
+              : null
+          "
+        >
+          Thông tin cá nhân
+        </button>
+
+        <button
+          type="button"
+          [disabled]="busy()"
+          (click)="switchMode(true)"
+          [attr.aria-current]="
+            passwordMode() ? 'page' : null
+          "
+        >
+          Đổi mật khẩu
+        </button>
+
+        <button
+          [disabled]="busy()"
+          routerLink="/profile"
+          fragment="orders"
+          [attr.aria-current]="
+            tab() === 'orders' ? 'page' : null
+          "
+        >
+          Đơn mua
+        </button>
+
+        <button
+          [disabled]="busy()"
+          routerLink="/profile"
+          fragment="history"
+          [attr.aria-current]="
+            tab() === 'history' ? 'page' : null
+          "
+        >
+          Lịch sử mua
+        </button>
+
+        <button
+          class="logout"
+          type="button"
+          (click)="logout()"
+        >
+          Đăng xuất
+        </button>
+
+      </nav>
+
+      <!-- NỘI DUNG BÊN PHẢI -->
+
+      <section aria-labelledby="profile-title">
+
+        <!-- ĐƠN MUA VÀ LỊCH SỬ MUA -->
+
+        @if (tab()) {
+
+          <h1 id="profile-title">
+            {{
+              tab() === 'history'
+                ? 'Lịch sử mua'
+                : 'Đơn mua'
+            }}
+          </h1>
+
+          <app-purchases
+            [historyMode]="tab() === 'history'"
+          />
+
+        } @else if (passwordMode()) {
+
+          <!-- ĐỔI MẬT KHẨU -->
+
+          <h1 id="profile-title">
+            Đổi mật khẩu
+          </h1>
+
+          <p>
+            Sau khi đổi mật khẩu, bạn cần đăng nhập lại
+            trên tất cả thiết bị.
+          </p>
+
+          <form
+            (ngSubmit)="changePassword()"
+            (input)="error.set('')"
+            novalidate
+          >
+
+            <label>
+              Mật khẩu hiện tại
+
+              <input
+                type="password"
+                name="currentPassword"
+                autocomplete="current-password"
+                [(ngModel)]="password.current"
+                [readonly]="busy()"
+                required
+              >
+            </label>
+
+            <label>
+              Mật khẩu mới
+
+              <input
+                type="password"
+                name="newPassword"
+                autocomplete="new-password"
+                placeholder="Ít nhất 6 ký tự"
+                [(ngModel)]="password.next"
+                [readonly]="busy()"
+                required
+              >
+            </label>
+
+            <label>
+              Xác nhận mật khẩu mới
+
+              <input
+                type="password"
+                name="confirmPassword"
+                autocomplete="new-password"
+                [(ngModel)]="password.confirm"
+                [readonly]="busy()"
+                required
+              >
+            </label>
+
+            @if (error()) {
+              <div role="alert">{{ error() }}</div>
+            }
+
+            <div class="actions">
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="busy()"
+              >
+                {{
+                  busy()
+                    ? 'Đang lưu…'
+                    : 'Đổi mật khẩu'
+                }}
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="switchMode(false)"
+                [disabled]="busy()"
+              >
+                Hủy
+              </button>
+
+            </div>
+
+          </form>
+
+        } @else {
+
+          <!-- THÔNG TIN CÁ NHÂN -->
+
+          @if (error()) {
+            <p role="alert">{{ error() }}</p>
+          }
+
+          <h1 id="profile-title">
+            {{
+              editing()
+                ? 'Chỉnh sửa thông tin'
+                : 'Thông tin cá nhân'
+            }}
+          </h1>
+
+          @if (message()) {
+            <p role="status">{{ message() }}</p>
+          }
+
+          @if (!editing()) {
+
+            <dl>
+
+              <div>
+                <dt>Họ và tên</dt>
+                <dd>{{ p.name }}</dd>
+              </div>
+
+              <div>
+                <dt>Email</dt>
+                <dd>{{ p.email }}</dd>
+              </div>
+
+              <div>
+                <dt>Số điện thoại</dt>
+                <dd>{{ p.phone }}</dd>
+              </div>
+
+              <div>
+                <dt>Địa chỉ</dt>
+                <dd>
+                  {{ p.address || 'Chưa cập nhật' }}
+                </dd>
+              </div>
+
+            </dl>
+
+            <button
+              class="btn btn-primary"
+              type="button"
+              (click)="edit(p)"
+            >
+              Chỉnh sửa thông tin
+            </button>
+
+          } @else {
+
+            <!-- CHỈNH SỬA THÔNG TIN -->
+
+            <form
+              (ngSubmit)="submit()"
+              (input)="error.set('')"
+              novalidate
+            >
+
+              <label>
+                Họ và tên
+
+                <input
+                  name="name"
+                  [(ngModel)]="draft.name"
+                  autocomplete="name"
+                  [readonly]="busy()"
+                  required
+                >
+              </label>
+
+              <label>
+                Email (chỉ xem)
+
+                <input
+                  type="email"
+                  [value]="p.email"
+                  readonly
+                >
+              </label>
+
+              <label>
+                Số điện thoại
+
+                <input
+                  name="phone"
+                  type="tel"
+                  [(ngModel)]="draft.phone"
+                  autocomplete="tel"
+                  [readonly]="busy()"
+                  required
+                >
+              </label>
+
+              <label>
+                Địa chỉ (không bắt buộc)
+
+                <textarea
+                  name="address"
+                  rows="2"
+                  [(ngModel)]="draft.address"
+                  autocomplete="street-address"
+                  [readonly]="busy()"
+                ></textarea>
+              </label>
+
+              <div class="actions">
+
+                <button
+                  type="submit"
+                  class="btn btn-primary"
+                  [disabled]="busy()"
+                >
+                  {{
+                    busy()
+                      ? 'Đang lưu…'
+                      : 'Lưu thay đổi'
+                  }}
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  (click)="cancel()"
+                  [disabled]="busy()"
+                >
+                  Hủy
+                </button>
+
+              </div>
+
+            </form>
+
+          }
+
+        }
+
+      </section>
+
+    </div>
+
+  } @else if (busy()) {
+
+    <p role="status">
+      Đang tải thông tin…
+    </p>
+
+  } @else if (auth.session()?.user?.role === 'user') {
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="request()"
+    >
+      Thử lại
+    </button>
+
+  }
+
+</div>

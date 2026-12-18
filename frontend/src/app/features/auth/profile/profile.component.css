@@ -1,0 +1,212 @@
+/* Khung tổng thể */
+.account {
+  padding-block: 24px 48px;
+  font-size: 15px;
+}
+
+/* Đường dẫn trang */
+.crumb {
+  margin-bottom: 20px;
+  color: #475569;
+}
+
+.crumb a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+/* Bố cục hai cột */
+.columns {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* Khung menu và nội dung */
+nav,
+section {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* Menu bên trái */
+nav {
+  padding: 12px;
+}
+
+/* Thông tin đại diện */
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 20px;
+}
+
+/* Ảnh đại diện bằng chữ cái đầu */
+.identity b {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  background: var(--color-primary);
+  color: white;
+  font-size: 20px;
+  border-radius: 50%;
+}
+
+/* Các mục chức năng */
+nav a,
+nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-radius: 8px;
+  width: 100%;
+  padding: 13px;
+  background: transparent;
+  font: inherit;
+  color: #64748b;
+}
+
+/* Mục đang được chọn */
+nav a {
+  color: #1d4ed8;
+  background: #eff6ff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Nhãn sắp có */
+small {
+  font-size: 12px;
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* Nút đăng xuất */
+.logout {
+  cursor: pointer;
+  color: #b91c1c;
+}
+
+.logout:hover {
+  background: #fff1f2;
+}
+
+/* Nội dung bên phải */
+section {
+  padding: clamp(20px, 3vw, 36px);
+}
+
+/* Tiêu đề */
+h1 {
+  font-size: 24px;
+  margin: 0 0 18px;
+}
+
+/* Danh sách thông tin */
+dl {
+  margin: 0 0 24px;
+}
+
+/* Từng dòng thông tin */
+dl div {
+  display: grid;
+  grid-template-columns: 165px 1fr;
+  gap: 8px;
+  padding: 17px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Tên trường thông tin */
+dt {
+  color: #475569;
+}
+
+/* Giá trị thông tin */
+dd {
+  margin: 0;
+  font-weight: 500;
+  white-space: pre-line;
+}
+
+/* Form chỉnh sửa */
+form {
+  display: grid;
+  gap: 16px;
+}
+
+label {
+  font-weight: 600;
+  min-width: 0;
+}
+
+/* Ô nhập liệu */
+input,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  padding: 11px;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+/* Ô chỉ được xem */
+input:read-only {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+/* Nhóm nút lưu và hủy */
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  min-height: 42px;
+}
+
+/* Thông báo lỗi */
+[role=alert] {
+  color: #b91c1c;
+}
+
+/* Thông báo thành công */
+[role=status] {
+  color: #166534;
+}
+
+/* Giao diện điện thoại */
+@media (max-width: 760px) {
+
+  .columns,
+  dl div {
+    grid-template-columns: 1fr;
+  }
+
+  .columns {
+    gap: 16px;
+  }
+
+  nav a,
+  nav button {
+    padding: 9px 12px;
+  }
+
+  h1 {
+    font-size: 21px;
+  }
+
+}

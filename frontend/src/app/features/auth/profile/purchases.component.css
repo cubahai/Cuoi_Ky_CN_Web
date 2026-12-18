@@ -1,0 +1,139 @@
+/* ================================
+   BỐ CỤC CHUNG
+================================ */
+
+.bar,
+.row,
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bar {
+  margin: 16px 0;
+}
+
+.row b {
+  margin-right: auto;
+}
+
+/* ================================
+   THẺ ĐƠN HÀNG
+================================ */
+
+article {
+  padding: 16px;
+  border: 1px solid #dbe3ef;
+  border-radius: 14px;
+  margin-top: 14px;
+}
+
+.item {
+  padding: 14px 0;
+  border-top: 1px solid #eee;
+  margin-top: 12px;
+}
+
+.item div {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.6;
+}
+
+img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+/* ================================
+   NÚT THAO TÁC
+================================ */
+
+button {
+  border: 1px solid #dbe3ef;
+  border-radius: 9px;
+  padding: 10px 12px;
+
+  background: white;
+  color: #253450;
+
+  cursor: pointer;
+  font: inherit;
+}
+
+button:hover {
+  border-color: #415edd;
+}
+
+.active {
+  background: #405bd8;
+  color: white;
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+/* ================================
+   TRẠNG THÁI ĐƠN HÀNG
+================================ */
+
+.pending {
+  color: #955700;
+}
+
+.processing {
+  color: #7148be;
+}
+
+.shipping {
+  color: #254ec6;
+}
+
+.completed,
+[role="status"] {
+  color: #08784e;
+}
+
+.cancelled,
+[role="alert"] {
+  color: #b42323;
+}
+
+/* ================================
+   MODAL
+================================ */
+
+dialog {
+  margin: auto;
+
+  border: 0;
+  border-radius: 18px;
+
+  width: min(460px, 92vw);
+  max-height: 88dvh;
+
+  padding: 22px;
+
+  color: #18223b;
+  overflow-wrap: anywhere;
+}
+
+dialog::backdrop {
+  background: #101a3399;
+  backdrop-filter: blur(4px);
+}
+
+dialog p {
+  margin: 14px 0;
+  line-height: 1.55;
+}
+
+dialog .bar {
+  justify-content: flex-end;
+  margin-bottom: 0;
+}

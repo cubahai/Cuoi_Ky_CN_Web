@@ -1,0 +1,54 @@
+<main>
+  <section aria-labelledby="heading">
+    <a routerLink="/" class="brand" aria-label="PcMarket – về trang chủ">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <rect x="4" y="4" width="16" height="16" rx="2"/>
+        <rect x="9" y="9" width="6" height="6"/>
+        <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/>
+      </svg>
+      Pc<strong>Market</strong>
+    </a>
+    @if (registeredEmail()) {
+      <div role="status">
+        <h1 id="heading">Đăng ký thành công</h1>
+        <p>Tài khoản {{ registeredEmail() }} đã được tạo.</p>
+      </div>
+      <a routerLink="/" class="btn btn-primary">Về trang chủ</a>
+    } @else {
+      <h1 id="heading">Tạo tài khoản</h1>
+      <p>Dùng email của bạn để đăng ký tại PcMarket.</p>
+      <form (ngSubmit)="submit()" novalidate>
+        @for (field of fields; track field.key) {
+          <div>
+            <label [for]="field.key">{{ field.label }}</label>
+            <div class="control">
+              <input required [id]="field.key" [name]="field.key"
+                [autocomplete]="field.autofill"
+                [type]="visible()[field.key] ? 'text' : field.type"
+                [placeholder]="field.key === 'password' ? 'Ít nhất 6 ký tự' : ''"
+                [ngModel]="data[field.key]" (ngModelChange)="change(field.key, $event)"
+                (blur)="check(field.key)" [readonly]="busy()"
+                [attr.aria-invalid]="!!errors()[field.key]"
+                [attr.aria-describedby]="errors()[field.key] ? field.key + '-error' : null"
+                [class.secret]="field.type === 'password'"/>
+              @if (field.type === 'password') {
+                <button type="button" class="toggle" (click)="toggle(field.key)"
+                  [attr.aria-label]="(visible()[field.key] ? 'Ẩn ' : 'Hiện ') + field.label">
+                  {{ visible()[field.key] ? 'Ẩn' : 'Hiện' }}
+                </button>
+              }
+            </div>
+            @if (errors()[field.key]) {
+              <small role="alert" [id]="field.key + '-error'">{{ errors()[field.key] }}</small>
+            }
+          </div>
+        }
+        @if (message()) { <small role="alert">{{ message() }}</small> }
+        <button class="btn btn-primary" type="submit" [disabled]="busy()">
+          {{ busy() ? 'Đang đăng ký…' : 'Đăng ký' }}
+        </button>
+      </form>
+      <a class="back" routerLink="/">← Quay lại trang chủ</a>
+    }
+  </section>
+</main>

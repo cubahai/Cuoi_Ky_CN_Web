@@ -1,251 +1,169 @@
-# PcMarket — Nền tảng Thương mại Điện tử Linh kiện PC & Admin Console
+# PcMarket — Website bán linh kiện máy tính
 
-Tài liệu này tổng hợp toàn bộ kiến trúc, tính năng đã hoàn thiện, cấu trúc thư mục, Database PostgreSQL, API và lộ trình tiếp theo của dự án **PcMarket**, giúp lập trình viên và AI Assistant nhanh chóng nắm bắt ngữ cảnh để tiếp tục phát triển.
+## 1. Tổng quan dự án
 
----
+PcMarket là đồ án cuối kỳ môn Công nghệ Web. Khách hàng có thể tìm linh kiện, đặt hàng và theo dõi đơn mua. Trang quản trị phục vụ việc quản lý sản phẩm, đơn hàng, khách hàng và kho.
 
-## 1. Tổng quan & Trạng thái Dự án
+- **Frontend** dùng Angular 22 và TypeScript, chạy tại [localhost:4200](http://localhost:4200).
+- **Backend** dùng Node.js, Express 5 và thư viện `pg`, cung cấp API tại `http://localhost:5000/api`.
+- **Cơ sở dữ liệu** dùng PostgreSQL 18. Nhóm sử dụng chung bản khởi tạo `PcMarket_Final.sql` gồm 7 bảng.
 
-**PcMarket** là hệ thống thương mại điện tử chuyên cung cấp máy tính và linh kiện PC chính hãng (`CPU`, `VGA`, `RAM`, `Mainboard`, `SSD`, `PSU`, `Case`, `Màn hình`) hướng tới game thủ, dân văn phòng và kỹ sư tự lắp ráp máy (PC Builder).
+**Ưu tiên tích hợp đơn hàng.** Hệ thống đã lưu đơn của khách vào PostgreSQL. Trang đơn hàng Admin vẫn hiển thị dữ liệu mẫu.
 
-### Tiến độ hiện tại
+## 2. Chức năng đã hoàn thành
 
-1. **Giai đoạn 1 — Admin Console UI (`/admin`) — Đã hoàn thiện 100% giao diện**
-   - Xây dựng bằng Angular 22 (Standalone Components + Signals + `@if`/`@for`).
-   - Gồm 7 phân hệ quản trị:
-     - `dashboard`: Tổng quan doanh thu, đơn hàng, tồn kho (mock state).
-     - `products`: Quản lý sản phẩm & linh kiện (**đã nối API thật với PostgreSQL**).
-     - `orders`: Quản lý đơn hàng (mock state).
-     - `customers`: Quản lý khách hàng & hạng thành viên (mock state).
-     - `inventory`: Quản lý kho & tồn kho SKU (mock state).
-     - `promotions`: Quản lý khuyến mãi & voucher (mock state).
-     - `settings`: Cài đặt hệ thống (mock state).
+| Nhóm | Chức năng hiện có |
+| --- | --- |
+| Tài khoản | Đăng ký, đăng nhập, đăng xuất, xem và sửa hồ sơ, đổi mật khẩu. Admin và khách dùng chung trang đăng nhập. Tài khoản đăng ký mới có quyền `user`. |
+| Trang chủ và sản phẩm | Tách danh sách sang `/products`, dùng chung thanh tìm kiếm, lọc theo danh mục và hãng, sắp xếp theo giá. |
+| Giỏ hàng | Lưu riêng theo tài khoản trong PostgreSQL. Khách cần đăng nhập để thêm hàng, có thể tìm trong giỏ, đổi số lượng, xóa và tự chọn sản phẩm cần mua. |
+| Đặt hàng | Điền sẵn thông tin từ hồ sơ, cho phép đổi địa chỉ riêng cho từng đơn. Khách xác nhận thanh toán khi nhận hàng (COD). Hệ thống lưu đơn, trừ kho và chỉ xóa các món đã đặt khỏi giỏ. |
+| Đơn mua và lịch sử | Xem chi tiết, lọc theo trạng thái, hủy đơn chờ xác nhận và xác nhận đã nhận hàng. Đơn hoàn thành chuyển sang Lịch sử mua. |
+| Quản lý sản phẩm | Trang Admin đã gọi API để xem, thêm, sửa, xóa sản phẩm và tải ảnh lên. |
 
-2. **Giai đoạn 2 — Backend REST API & PostgreSQL (`pcmarket`) — Đã xong phân hệ Products**
-   - Cơ sở dữ liệu PostgreSQL 18 (`pcmarket`) với 6 bảng chuẩn hóa và phân quyền cho user `pcmarket_app`.
-   - Hoàn thiện kiến trúc MVC (`routes/` → `controller/` → `services/` → `models/`) và kết nối thành công `/api/products` từ Angular xuống PostgreSQL.
+## 3. Công việc còn lại
 
-3. **Giai đoạn 3 — Storefront Index (`/`) & Giỏ hàng — Đã hoàn thiện trang Index**
-   - Trang Index (`/`, `/index`, `/home`) làm trang mặc định khi mở ứng dụng (`StorefrontLayoutComponent` + `HomeComponent`).
-   - Đã có:
-     - Header sticky với thanh tìm kiếm toàn trang, điều hướng 8 danh mục, menu mobile, nút mở **PC Builder AI** và nút chuyển nhanh **Quản trị (`/admin`)**.
-     - **Cart Drawer** trượt ngang kết hợp `CartService` (Signals + lưu `localStorage`).
-     - Hero Section kèm bảng cấu hình đề xuất đã kiểm tra tương thích.
-     - Danh mục nhanh 8 nhóm linh kiện.
-     - Danh sách linh kiện nổi bật kết nối `ProductService.getProducts({ status: 'active' })` (tự động fallback sang danh mục mẫu nếu Backend chưa chạy), hỗ trợ lọc theo danh mục, hãng, từ khóa và sắp xếp giá.
-     - Khu vực **PC Builder & Kiểm tra tương thích** với 3 cấu hình gợi ý (`Gaming 2K High-FPS`, `Đồ họa & AI Render`, `Văn phòng & Lập trình`) và nút **Thêm trọn bộ vào giỏ hàng**.
+### 3.1. Phía quản trị (Admin)
 
-### Việc cần làm tiếp (Next Steps)
+| Phần việc | Kết quả cần đạt |
+| --- | --- |
+| Phân quyền | Chỉ Admin được vào trang quản trị và thực hiện các thao tác quản lý qua API. |
+| Đơn hàng | Hiển thị đơn khách đã đặt, xác nhận đơn và cập nhật trạng thái giao hàng. |
+| Khách hàng | Hiển thị tài khoản đã đăng ký, cho phép khóa và mở khóa. |
+| Kho hàng | Hiển thị tồn kho thực tế, lưu lần nhập hàng và đồng bộ số lượng với sản phẩm. |
+| Dashboard | Hiển thị doanh thu, số đơn, khách hàng, sản phẩm và cảnh báo tồn kho từ database. |
 
-1. Nhân bản Backend API (MVC) cho 5 phân hệ Admin còn lại (`orders`, `customers`, `inventory`, `promotions`, `dashboard`) và kết nối vào Angular Services.
-2. Xây dựng các trang Storefront chi tiết trong khung chờ (`products/` chi tiết sản phẩm, `cart/` trang giỏ hàng & checkout, `orders/` tra cứu đơn hàng).
-3. Tích hợp `@google/genai` ở Backend để làm trợ lý **PC Builder AI** (kiểm tra tương thích Socket CPU/Mainboard, chuẩn RAM DDR4/DDR5, công suất PSU, kích thước Case/VGA).
-4. Bổ sung xác thực JWT & phân quyền (`Admin` / `Customer`).
+### 3.2. Trang sản phẩm và trang chủ phía khách hàng
 
----
+| Phần việc | Kết quả cần đạt |
+| --- | --- |
+| Chi tiết sản phẩm | Mở trang chi tiết khi khách chọn sản phẩm, hiển thị ảnh, giá, thông số, bảo hành và tồn kho. |
+| Lọc theo khoảng giá | Cho phép nhập giá thấp nhất và cao nhất, kết hợp với bộ lọc hiện có. |
+| Phân trang | Giữ từ khóa, bộ lọc và thứ tự sắp xếp khi chuyển trang. |
+| **Lượt bán và sản phẩm nổi bật** | Hiển thị số lượng đã bán trên từng thẻ sản phẩm. Thay 8 sản phẩm đầu danh sách hiện tại bằng tối đa 10 sản phẩm bán chạy nhất trên trang chủ. |
 
-## 2. Tech Stack & Quy chuẩn Thiết kế
+## 4. Định hướng phát triển
 
-### Công nghệ chính
-- **Frontend**: Angular `^22.1.0` (Standalone Components, Signals, `@if`/`@for` Control Flow, `provideRouter`, `provideHttpClient`), TypeScript `~6.0.2`, Vitest `^4.0.8`.
-- **Backend**: Node.js (ESM), Express `^5.3.0`, `pg` (node-postgres), `cors`, `dotenv`, `@google/genai` `^3.6.1`, `nodemon`.
-- **Database**: PostgreSQL 18 (`pcmarket` database).
+**Nhóm Admin**
 
-### Quy chuẩn thiết kế & AI Agent
-- Dự án tích hợp sẵn 2 bộ skill thiết kế UI (`ui-ux-pro-max` và `impeccable`) được hướng dẫn trong [AGENTS.md](AGENTS.md).
-- Hệ thống Design Tokens dùng chung đặt tại `frontend/src/styles.css` (`--color-primary: #2563eb`, `--color-bg: #f8fafc`, `--color-surface: #ffffff`, `--text-main: #0f172a`, `--text-muted: #64748b`, v.v.).
-- Tuân thủ Accessibility: tương phản màu ≥ 4.5:1, `aria-label` cho nút chỉ có icon, `:focus-visible` rõ ràng, hỗ trợ responsive mobile/desktop.
+- Dùng Route Guard cho `/admin` và kiểm tra quyền tại Backend, kể cả API thêm, sửa, xóa và tải ảnh sản phẩm. Tách API quản trị đơn khỏi API đơn mua cá nhân.
+- Kiểm tra quy trình bằng một đơn thử. Khách đặt đơn (`pending`) → Admin xác nhận (`processing`) → Admin chuyển sang đang giao (`shipping`) → khách xác nhận đã nhận (`completed`). Khách bấm **Tải lại** để xem thay đổi.
+- Kiểm tra thêm trường hợp khách hủy khi đơn còn `pending`. PostgreSQL đã xử lý trừ kho, hoàn kho và cập nhật chi tiêu. Dùng `restock_product()` khi nhập hàng và `dashboard_summary` cho Dashboard.
 
----
+**Nhóm sản phẩm**
 
-## 3. Cấu trúc thư mục dự án
+- Dùng lại `GET /api/products/:id` cho trang chi tiết. Mở rộng `GET /api/products` để lọc và sắp xếp trước khi phân trang. Trả kèm tổng số kết quả để giao diện tính số trang.
+- Nối `order_items` với `orders` qua mã đơn. Chỉ cộng `order_items.qty` theo SKU của đơn `completed`. Sản phẩm chưa bán hiển thị 0. Xếp giảm dần theo số lượng đã bán để chọn 10 sản phẩm nổi bật.
+
+## 5. Cây thư mục dự án hiện tại
+
+Cây dưới đây giữ các đường dẫn chính của bản mã nguồn gốc, lược bớt thư viện, bộ nhớ đệm và các tệp cấu hình công cụ.
 
 ```text
-PcMarket/
-├── AGENTS.md                                   # Quy trình phối hợp AI Agent & UI Skills
-├── README.md                                   # Tài liệu tổng quan dự án (file này)
+Cuoi_Ky_CN_Web/
+├── README.md
+├── .gitignore
+├── index.js                       # Thử nghiệm Gemini
 ├── backend/
-│   ├── .env                                    # PORT=5000, DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, GEMINI_API_KEY
-│   ├── package.json                            # Express 5, pg, @google/genai, cors, dotenv, nodemon
+│   ├── .env                       # Cấu hình riêng từng máy
+│   ├── .env.example
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── index.js                   # Thử nghiệm Gemini
+│   ├── uploads/products/           # Ảnh sản phẩm
 │   └── src/
-│       ├── app.js                              # Entry point Express (port 5000, CORS, /api/hello, /api/products, errorHandler)
-│       ├── config/
-│       │   └── database.js                     # Khởi tạo pg.Pool & connectDB() kết nối PostgreSQL
-│       ├── middlewares/
-│       │   └── errorHandler.js                 # Middleware xử lý lỗi chuẩn JSON { success, message }
-│       ├── models/
-│       │   └── product.model.js                # Truy vấn SQL bảng products (ép kiểu ::FLOAT/::INT & alias camelCase)
-│       ├── services/
-│       │   └── product.service.js              # Business logic sản phẩm (tự động set out_of_stock khi stock = 0)
-│       ├── controller/
-│       │   └── product.controller.js           # Xử lý HTTP Request/Response cho Products
-│       ├── routes/
-│       │   └── product.routes.js               # Định tuyến CRUD /api/products
-│       ├── utils/                              # (Khung chờ) Tiện ích dùng chung
-│       └── Validators/                         # (Khung chờ) Validate payload
+│       ├── app.js                 # Điểm khởi động Backend
+│       ├── config/database.js     # Kết nối PostgreSQL
+│       ├── routes/                # Đường dẫn API
+│       ├── controller/            # Nhận yêu cầu và trả kết quả
+│       ├── services/              # Xử lý nghiệp vụ
+│       ├── models/                # Truy vấn dữ liệu
+│       └── middlewares/           # Xử lý lỗi, tải ảnh
 └── frontend/
-    ├── package.json                            # Angular 22, RxJS, Vitest
+    ├── angular.json
+    ├── package.json
+    ├── package-lock.json
+    ├── public/
+    ├── source/                    # Bản cũ, Angular đang dùng src/
     └── src/
-        ├── index.html                          # Metadata trang chủ (lang="vi", title PcMarket)
-        ├── styles.css                          # Global Design Tokens, Admin & Storefront shared styles
+        ├── main.ts
+        ├── styles.css
         └── app/
-            ├── app.config.ts                   # provideRouter(routes), provideHttpClient()
-            ├── app.routes.ts                   # Root routes: '' -> Storefront Index, '/admin' -> ADMIN_ROUTES, '**' -> ''
-            ├── core/
-            │   └── services/
-            │       ├── product.services.ts     # HttpClient gọi API /api/products
-            │       └── cart.service.ts         # Quản lý giỏ hàng (Signals + localStorage + Cart Drawer)
-            ├── layouts/
-            │   └── storefront-layout/          # Layout trang khách hàng (Header, Search, Nav, Cart Drawer, Footer)
-            ├── features/
-            │   └── home/                       # Trang Index (Hero, Danh mục, Catalog sản phẩm, PC Builder, Trust)
-            ├── admin/                          # Module quản trị (/admin)
-            │   ├── admin.component.ts|html|css
-            │   ├── admin.routes.ts             # Routes 7 phân hệ (/admin/dashboard, products, orders, ...)
-            │   └── pages/
-            │       ├── dashboard/              # AdminDashboardComponent (mock state)
-            │       ├── products/               # AdminProductsComponent (ĐÃ NỐI API THẬT)
-            │       ├── orders/                 # AdminOrdersComponent (mock state)
-            │       ├── customers/              # AdminCustomersComponent (mock state)
-            │       ├── inventory/              # AdminInventoryComponent (mock state)
-            │       ├── promotions/             # AdminPromotionsComponent (mock state)
-            │       └── settings/               # AdminSettingsComponent (mock state)
-            └── (cart, components, orders, products, shared)/ # (Khung chờ các trang Storefront mở rộng)
+            ├── app.routes.ts
+            ├── admin/pages/       # Các trang quản trị
+            ├── core/services/     # Tài khoản, giỏ hàng, sản phẩm
+            ├── layouts/storefront-layout/
+            └── features/
+                ├── auth/          # Đăng ký, đăng nhập, hồ sơ và đơn mua
+                ├── home/          # Trang chủ và danh sách sản phẩm
+                ├── cart/          # Giỏ hàng dạng trượt
+                └── checkout/      # Đặt hàng và thanh toán COD
 ```
 
----
+## 6. Cài đặt và chạy trên Windows
 
-## 4. Hướng dẫn chạy dự án (Local Development)
+### Bước 1. Lấy mã nguồn
 
-### Backend
-```bash
-cd backend
-npm install
-npm run dev    # Chạy nodemon src/app.js (mặc định http://localhost:5000)
+Cài Node.js 24.24.0, PostgreSQL 18 kèm pgAdmin 4 và psql. Tải ZIP của nhóm rồi giải nén hoặc dùng Git để clone kho mã nguồn. Mở thư mục chứa cả `backend` và `frontend` trong VS Code. Nhận riêng `PcMarket_Final.sql` từ nhóm.
+
+### Bước 2. Khởi tạo database một lần
+
+Trong pgAdmin, tạo tài khoản PostgreSQL `pcmarket_app` có quyền đăng nhập và đặt mật khẩu riêng. Tạo database trống `pcmarket` với **Owner** là `pcmarket_app`. Nếu đã có database đầy đủ, bỏ qua bước này.
+
+Đặt `PcMarket_Final.sql` tại thư mục gốc dự án. Mở PowerShell ở đó và chạy lệnh sau. Nếu PostgreSQL được cài ở thư mục khác, sửa đường dẫn đến `psql.exe`.
+
+```powershell
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -X -h 127.0.0.1 -p 5432 -U pcmarket_app -d pcmarket -W -v ON_ERROR_STOP=1 --single-transaction -f ".\PcMarket_Final.sql"
 ```
 
-### Frontend
-```bash
-cd frontend
-npm install
-npm start      # Chạy ng serve (mặc định http://localhost:4200 -> mở thẳng trang Index)
+Nhập mật khẩu của `pcmarket_app`. Sau khi nhập thành công, kiểm tra trong **Schemas → public → Tables** có đủ `users`, `customers`, `products`, `inventory`, `cart_items`, `orders` và `order_items`.
+
+### Bước 3. Cấu hình Backend
+
+Tạo hoặc cập nhật `backend/.env` theo mẫu dưới đây. Bản `.env.example` cũ có thể thiếu các biến kết nối database.
+
+```dotenv
+PORT=5000
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_NAME=pcmarket
+DB_USER=pcmarket_app
+DB_PASSWORD="MAT_KHAU_CUA_BAN"
 ```
 
-- Trang chủ Storefront (Index): `http://localhost:4200/`
-- Trang quản trị Admin Console: `http://localhost:4200/admin` (tự chuyển hướng `/admin/dashboard`)
+Thay `MAT_KHAU_CUA_BAN` bằng mật khẩu PostgreSQL vừa đặt. Tài khoản Admin của website dùng mật khẩu riêng. Không công khai `.env` hoặc bản SQL chứa dữ liệu cá nhân.
 
----
+### Bước 4. Cài thư viện và khởi động
 
-## 5. Kiến trúc Database PostgreSQL (`pcmarket`)
+Mở hai cửa sổ PowerShell tại thư mục gốc. Chạy lần lượt trong từng cửa sổ và giữ cả hai cửa sổ mở.
 
-Database `pcmarket` chạy trên PostgreSQL 18 (`127.0.0.1:5432`) với user ứng dụng `pcmarket_app`. Toàn bộ 6 bảng đã được khởi tạo và cấp quyền (`GRANT ALL PRIVILEGES` trên tables & sequences trong schema `public`).
+**Terminal 1 — Backend**
 
-### Schema 6 bảng hiện có
-1. **`products`**: `id` (PK), `name`, `category`, `brand`, `price`, `original_price`, `stock`, `warranty`, `status` (`active | out_of_stock | draft`), `specs`, `image_url`, `created_at`.
-2. **`customers`**: `id` (PK), `name`, `email` (UNIQUE), `phone`, `tier` (`Diamond | Gold | Silver | Standard`), `total_spent`, `orders_count`, `status` (`active | blocked`), `join_date`, `last_order`, `address`.
-3. **`orders`**: `id` (PK), `customer_id` (FK → `customers`), `customer_name`, `customer_phone`, `customer_email`, `shipping_address`, `total`, `payment_method`, `payment_status` (`paid | unpaid`), `status` (`pending | processing | shipping | completed | cancelled`), `notes`, `created_at`.
-4. **`order_items`**: `id` (SERIAL PK), `order_id` (FK → `orders` ON DELETE CASCADE), `sku`, `name`, `price`, `qty`.
-5. **`inventory`**: `sku` (PK), `product_id` (FK → `products` ON DELETE CASCADE), `name`, `category`, `location`, `current_stock`, `min_stock`, `max_stock`, `unit_cost`, `supplier`, `last_restocked`.
-6. **`promotions`**: `id` (PK), `code` (UNIQUE), `description`, `discount_type` (`percentage | fixed | freeship`), `discount_value`, `min_order_value`, `max_discount`, `usage_limit`, `used_count`, `start_date`, `end_date`, `status` (`active | expired | paused`).
-
-### Quy ước ánh xạ dữ liệu Backend ↔ Frontend
-- Trong PostgreSQL, tên cột dùng `snake_case` (ví dụ `original_price`, `image_url`) và kiểu tiền tệ dùng `NUMERIC(15, 2)`.
-- Trong tầng `models/*.model.js`, câu lệnh `SELECT` và `RETURNING` bắt buộc ép kiểu `::FLOAT` / `::INT` (tránh việc thư viện `pg` trả về `NUMERIC` dạng string) và đặt alias `AS "camelCase"` để khớp 100% với các TypeScript Interface của Angular.
-- Format phản hồi chuẩn của mọi API:
-```json
-{
-  "success": true,
-  "data": [],
-  "message": "Thông báo tùy chọn"
-}
+```powershell
+Set-Location .\backend
+npm ci
+npm run dev
 ```
 
----
+**Terminal 2 — Frontend**
 
-## 6. Chi tiết API & Interface chuẩn cho các phân hệ tiếp theo
-
-### Backend API đã hoàn thiện (`/api/products`)
-- `GET /api/hello`: Kiểm tra trạng thái Backend server.
-- `GET /api/products`: Lấy danh sách sản phẩm, hỗ trợ query params `?search=&category=&brand=&status=`.
-- `GET /api/products/:id`: Lấy chi tiết 1 sản phẩm.
-- `POST /api/products`: Tạo mới sản phẩm (tự động set `status = 'out_of_stock'` nếu `stock === 0`).
-- `PUT /api/products/:id`: Cập nhật thông tin sản phẩm và đồng bộ trạng thái tồn kho.
-- `DELETE /api/products/:id`: Xóa sản phẩm theo `id`.
-
-### Interface chuẩn trong Angular (giữ nguyên khi nhân bản API)
-
-**Đơn hàng** (`frontend/src/app/admin/pages/orders/orders.component.ts`):
-```ts
-export interface OrderItem {
-  sku: string;
-  name: string;
-  price: number;
-  qty: number;
-}
-
-export interface AdminOrder {
-  id: string;
-  customerName: string;
-  customerPhone: string;
-  customerEmail: string;
-  shippingAddress: string;
-  items: OrderItem[];
-  total: number;
-  paymentMethod: 'COD' | 'VNPay' | 'Chuyển khoản' | 'Ví MoMo';
-  paymentStatus: 'paid' | 'unpaid';
-  status: 'pending' | 'processing' | 'shipping' | 'completed' | 'cancelled';
-  createdAt: string;
-  notes?: string;
-}
+```powershell
+Set-Location .\frontend
+npm ci
+npm start
 ```
 
-**Khách hàng** (`frontend/src/app/admin/pages/customers/customers.component.ts`):
-```ts
-export interface Customer {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  tier: 'Diamond' | 'Gold' | 'Silver' | 'Standard';
-  totalSpent: number;
-  ordersCount: number;
-  status: 'active' | 'blocked';
-  joinDate: string;
-  lastOrder: string;
-  address: string;
-}
+Nếu `npm ci` trong Frontend báo lỗi `EUSAGE` liên quan đến `@emnapi` trên bản ZIP gốc, chạy hai lệnh sau ngay trong thư mục `frontend`.
+
+```powershell
+npm ci --legacy-peer-deps
+npm start
 ```
 
-**Kho linh kiện** (`frontend/src/app/admin/pages/inventory/inventory.component.ts`):
-```ts
-export interface InventoryItem {
-  sku: string;
-  name: string;
-  category: string;
-  location: string;
-  currentStock: number;
-  minStock: number;
-  maxStock: number;
-  unitCost: number;
-  supplier: string;
-  lastRestocked: string;
-}
-```
+Các lần chạy sau chỉ cần bật PostgreSQL, chạy `npm run dev` trong `backend` và `npm start` trong `frontend`.
 
-**Khuyến mãi & Voucher** (`frontend/src/app/admin/pages/promotions/promotions.component.ts`):
-```ts
-export interface Promotion {
-  id: string;
-  code: string;
-  description: string;
-  discountType: 'percentage' | 'fixed' | 'freeship';
-  discountValue: number;
-  minOrderValue: number;
-  maxDiscount?: number;
-  usageLimit: number;
-  usedCount: number;
-  startDate: string;
-  endDate: string;
-  status: 'active' | 'expired' | 'paused';
-}
-```
+### Bước 5. Kiểm tra kết nối
+
+Mở [API sản phẩm](http://localhost:5000/api/products) để xác nhận Backend trả dữ liệu. Sau đó vào [PcMarket](http://localhost:4200), đăng ký tài khoản thử, đặt một đơn COD và chọn **Xem đơn mua**. Trang chủ có thể hiển thị sản phẩm mẫu khi API gặp lỗi.
+
+Mỗi máy có database riêng. Khi kiểm tra đồng bộ đơn hàng, hãy mở giao diện Admin và khách hàng trên cùng một máy bằng hai phiên trình duyệt riêng, dùng chung Backend và database.

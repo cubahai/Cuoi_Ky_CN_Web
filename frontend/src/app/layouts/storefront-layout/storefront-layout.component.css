@@ -1,180 +1,294 @@
+/* ==============================
+   BỐ CỤC CHUNG
+================================ */
+
 .storefront-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg);
+  background: var(--color-bg);
   color: var(--text-main);
+}
+
+.sf-main {
+  flex: 1;
 }
 
 .container {
   width: 100%;
   max-width: 1280px;
-  margin: 0 auto;
-  padding: 0 1.25rem;
+  margin: auto;
+  padding-inline: 20px;
 }
 
-.top-strip {
-  background-color: #0f172a;
-  color: #cbd5e1;
-  font-size: 0.75rem;
-}
-
-.top-strip-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.45rem 1.25rem;
-  gap: 1rem;
-}
-
-.top-strip-right { display: flex; align-items: center; gap: 0.625rem; flex-shrink: 0; }
-.top-strip-right a { color: #e2e8f0; text-decoration: none; font-weight: 500; }
-.top-strip-right a:hover { color: var(--accent-cyan); }
-.strip-sep { color: #475569; }
+/* ==============================
+   HEADER
+================================ */
 
 .sf-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--color-border);
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
 }
 
-.sf-header-inner {
+.row,
+.account,
+.categories,
+.sf-logo,
+:where(header) button,
+:where(header) a {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem;
-  height: 68px;
+  gap: 8px;
 }
 
-.sf-brand-group { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+.row {
+  height: 80px;
+  gap: 16px;
+}
 
-.mobile-menu-btn {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: var(--color-surface);
-  color: var(--text-main);
+:where(header) button,
+:where(header) a {
+  text-decoration: none;
+  color: #334155;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  background: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.sf-logo { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; color: var(--text-heading); }
+:where(header) button:hover,
+:where(header) a:hover {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* ==============================
+   LOGO
+================================ */
+
+.sf-logo {
+  padding: 0;
+}
+
 .sf-logo-mark {
+  display: grid;
+  place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 0.5rem;
-  background-color: var(--color-primary);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--color-primary);
+  color: white;
+  border-radius: 8px;
 }
-.sf-logo-text { font-size: 1.25rem; letter-spacing: -0.02em; color: var(--text-heading); }
-.sf-logo-text strong { color: var(--color-primary); font-weight: 800; }
-.sf-footer .sf-logo-text { color: #ffffff; }
 
-.sf-search-form { position: relative; flex: 1; max-width: 520px; display: flex; align-items: center; }
-.sf-search-icon { position: absolute; left: 0.875rem; color: var(--text-muted); pointer-events: none; }
-.sf-search-input {
+.sf-logo-text {
+  font-size: 20px;
+  color: #172033;
+  letter-spacing: -0.4px;
+}
+
+.sf-logo-text strong {
+  color: var(--color-primary);
+  font-weight: 800;
+}
+
+.sf-footer .sf-logo-text {
+  color: white;
+}
+
+/* ==============================
+   TÌM KIẾM
+================================ */
+
+form {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  max-width: 720px;
+  margin: auto;
+}
+
+input {
   width: 100%;
-  height: 42px;
-  padding: 0 4.5rem 0 2.65rem;
-  font-size: 0.875rem;
-  color: var(--text-main);
-  background-color: #f1f5f9;
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  outline: none;
+  height: 46px;
+  border: 1px solid #dbe3ee;
+  background: #f1f5f9;
+  padding: 0 68px 0 14px;
+  border-radius: 9px;
+  font-size: 14px;
 }
-.sf-search-input:focus {
-  background-color: var(--color-surface);
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+
+input:focus {
+  outline: 2px solid var(--color-primary);
+  background: white;
 }
+
 .sf-search-submit {
   position: absolute;
   right: 4px;
-  height: 34px;
-  padding: 0 0.875rem;
-  border: none;
-  border-radius: 0.375rem;
-  background-color: var(--color-primary);
-  color: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.sf-search-submit:hover { background-color: var(--color-primary-hover); }
-
-.sf-actions { display: flex; align-items: center; gap: 0.625rem; flex-shrink: 0; }
-
-.sf-builder-btn, .sf-cart-btn, .sf-admin-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  height: 40px;
-  padding: 0 0.875rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  transition: all 0.15s ease;
+  top: 4px;
+  height: 38px;
 }
 
-.sf-builder-btn { border: 1px solid #bfdbfe; background-color: var(--color-primary-light); color: var(--color-primary-hover); }
-.sf-builder-btn:hover { background-color: #dbeafe; }
-.sf-cart-btn { border: 1px solid var(--color-border); background-color: var(--color-surface); color: var(--text-main); }
-.sf-cart-btn:hover { border-color: #94a3b8; background-color: #f8fafc; }
-.sf-admin-link { border: 1px solid var(--color-border); background-color: #f8fafc; color: #334155; }
-.sf-admin-link:hover { background-color: #e2e8f0; color: var(--text-main); }
-
-.sf-cart-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 0.35rem;
-  border-radius: 9999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  background-color: #e2e8f0;
-  color: #334155;
-  font-variant-numeric: tabular-nums;
+.sf-search-submit,
+.register {
+  color: white;
+  background: var(--color-primary);
+  padding-inline: 15px;
 }
-.sf-cart-count.has-items { background-color: var(--color-primary); color: #ffffff; }
 
-.sf-category-bar { border-top: 1px solid var(--color-border-subtle); background-color: var(--color-surface); }
-.sf-category-scroll { display: flex; align-items: center; gap: 0.375rem; overflow-x: auto; padding: 0.5rem 1.25rem; scrollbar-width: none; }
-.sf-category-scroll::-webkit-scrollbar { display: none; }
-.sf-cat-link {
-  flex-shrink: 0;
-  padding: 0.375rem 0.75rem;
-  border: none;
-  border-radius: 0.375rem;
-  background: transparent;
-  color: #475569;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
+.sf-search-submit:hover,
+.register:hover {
+  background: #1d4ed8;
+  color: white;
 }
-.sf-cat-link:hover { background-color: var(--color-primary-light); color: var(--color-primary); }
 
-.sf-main { flex: 1; }
+/* ==============================
+   GIỎ HÀNG
+================================ */
+
+.sf-cart-btn,
+#account-btn,
+.hamb {
+  border: 1px solid #e2e8f0;
+  height: 42px;
+}
+
+.sf-cart-btn b {
+  background: #e2e8f0;
+  padding: 2px 6px;
+  font-size: 12px;
+  border-radius: 20px;
+}
+
+/* ==============================
+   TÀI KHOẢN
+================================ */
+
+.account {
+  position: relative;
+}
+
+.label {
+  max-width: 145px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Dropdown tài khoản */
+
+.drop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 228px;
+  background: white;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px #0f172a22;
+  z-index: 1;
+}
+
+.drop button {
+  justify-content: space-between;
+  width: 100%;
+}
+
+.drop button:disabled {
+  cursor: default;
+  color: #64748b;
+  background: white;
+}
+
+.logout {
+  color: #b91c1c;
+}
+
+/* ==============================
+   DANH MỤC
+================================ */
+
+.categories {
+  padding-block: 5px;
+  border-top: 1px solid #f1f5f9;
+  overflow: auto;
+}
+
+.hamb {
+  display: none;
+}
+
+/* ==============================
+   RESPONSIVE
+================================ */
 
 @media (max-width: 960px) {
-  .sf-admin-link span, .sf-builder-btn span, .sf-cart-label { display: none; }
+  .label {
+    display: none;
+  }
+
+  .row,
+  .account {
+    gap: 6px;
+  }
 }
-@media (max-width: 720px) {
-  .top-strip, .sf-category-bar { display: none; }
-  .mobile-menu-btn { display: inline-flex; }
-  .sf-header-inner { flex-wrap: wrap; height: auto; padding: 0.75rem 1.25rem; gap: 0.75rem; }
-  .sf-search-form { order: 3; max-width: 100%; flex-basis: 100%; }
+
+@media (max-width: 760px) {
+  .row {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .hamb {
+    display: flex;
+  }
+
+  .categories,
+  .register {
+    display: none;
+  }
+
+  .sf-cart-btn {
+    margin-left: auto;
+  }
+
+  form {
+    flex-basis: 100%;
+    order: 4;
+    max-width: none;
+  }
+
+  .row button,
+  .account > a {
+    padding-inline: 8px;
+  }
+
+  input {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .row .sf-logo-mark {
+    display: none;
+  }
+
+  .row .sf-logo-text {
+    font-size: 17px;
+  }
+
+  .row {
+    gap: 5px;
+    padding-inline: 8px;
+  }
 }

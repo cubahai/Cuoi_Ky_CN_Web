@@ -1,324 +1,633 @@
-<!-- Hero Section -->
-<section class="hero-section" aria-labelledby="hero-heading">
-  <div class="container hero-grid">
-    <div class="hero-copy">
-      <h1 id="hero-heading" class="hero-title">
-        Linh kiện PC chính hãng — Dựng cấu hình chuẩn xác
-      </h1>
-      <p class="hero-lead">
-        Chọn CPU, VGA, Mainboard, RAM và màn hình từ các thương hiệu đầu bảng. Kiểm tra tương thích socket, băng thông bộ nhớ và công suất nguồn trước khi đặt mua.
-      </p>
+@if (!catalog) {
 
-      <div class="hero-cta-group">
-        <button type="button" class="btn btn-primary hero-btn-lg" (click)="scrollTo('catalog-section')">
-          Khám phá linh kiện
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </button>
-        <button type="button" class="btn btn-secondary hero-btn-lg" (click)="scrollTo('pc-builder-section')">
-          Tư vấn PC Builder AI
-        </button>
-      </div>
+  <!-- HERO SECTION -->
+  <section
+    class="hero-section"
+    aria-labelledby="hero-heading"
+  >
+    <div class="container hero-grid">
 
-      <dl class="hero-metrics">
-        <div class="hero-metric-item">
-          <dt>Bảo hành chính hãng</dt>
-          <dd>36 – 84 tháng</dd>
-        </div>
-        <div class="hero-metric-item">
-          <dt>Kiểm tra tương thích</dt>
-          <dd>Socket • RAM • PSU</dd>
-        </div>
-        <div class="hero-metric-item">
-          <dt>Giao hàng nội thành</dt>
-          <dd>Hỏa tốc 2 giờ</dd>
-        </div>
-      </dl>
-    </div>
+      <div class="hero-copy">
 
-    <!-- Hero Featured Compatibility Snapshot -->
-    <div class="hero-panel" aria-label="Cấu hình đề xuất tương thích">
-      <div class="hero-panel-header">
-        <div>
-          <h2 class="hero-panel-title">Cấu hình đề xuất: Gaming 2K</h2>
-          <p class="hero-panel-sub">Đã kiểm tra tương thích phần cứng</p>
-        </div>
-        <span class="compat-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-          Tương thích 100%
-        </span>
-      </div>
-
-      <ul class="hero-spec-list">
-        @for (part of builderPresets[0].parts.slice(0, 4); track part.role) {
-          <li class="hero-spec-row">
-            <span class="spec-role">{{ part.role }}</span>
-            <div class="spec-detail">
-              <strong>{{ part.name }}</strong>
-              <span>{{ part.spec }}</span>
-            </div>
-            <span class="spec-price">{{ formatVnd(part.price) }}</span>
-          </li>
-        }
-      </ul>
-
-      <div class="hero-panel-footer">
-        <div class="hero-total-box">
-          <span>Công suất dự kiến: <strong>{{ builderPresets[0].totalWattage }}</strong></span>
-        </div>
-        <button type="button" class="btn btn-primary" (click)="scrollTo('pc-builder-section')">
-          Xem chi tiết bộ máy
-        </button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Category Quick Grid -->
-<section class="category-section" aria-labelledby="category-heading">
-  <div class="container">
-    <div class="section-header-row">
-      <div>
-        <h2 id="category-heading" class="section-title">Danh mục linh kiện</h2>
-        <p class="section-subtitle">Chọn nhanh nhóm linh kiện để lọc sản phẩm đang có sẵn</p>
-      </div>
-    </div>
-
-    <div class="category-grid">
-      @for (cat of categories; track cat.id) {
-        <button
-          type="button"
-          class="category-tile"
-          [class.active]="selectedCategory() === cat.id"
-          (click)="selectCategory(cat.id)"
+        <h1
+          id="hero-heading"
+          class="hero-title"
         >
-          <span class="category-icon" aria-hidden="true">
-            @switch (cat.id) {
-              @case ('CPU') {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="4" y="4" width="16" height="16" rx="2" />
-                  <rect x="9" y="9" width="6" height="6" />
-                  <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-                </svg>
-              }
-              @case ('VGA') {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="6" width="20" height="12" rx="2" />
-                  <circle cx="8" cy="12" r="2.5" />
-                  <circle cx="15" cy="12" r="2.5" />
-                  <path d="M2 10h-1M22 14h1" />
-                </svg>
-              }
-              @case ('Mainboard') {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" />
-                  <rect x="7" y="7" width="6" height="6" />
-                  <path d="M17 7v10M7 17h6" />
-                </svg>
-              }
-              @case ('RAM') {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="7" width="20" height="10" rx="1.5" />
-                  <path d="M6 17v2M10 17v2M14 17v2M18 17v2M6 10v4M10 10v4M14 10v4M18 10v4" />
-                </svg>
-              }
-              @case ('SSD') {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="6" width="18" height="12" rx="2" />
-                  <path d="M7 10h6M7 14h4M17 12h.01" />
-                </svg>
-              }
-              @case ('PSU') {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                </svg>
-              }
-              @case ('Case') {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="5" y="2" width="14" height="20" rx="2" />
-                  <line x1="9" y1="6" x2="15" y2="6" />
-                  <circle cx="12" cy="14" r="3" />
-                </svg>
-              }
-              @default {
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="3" width="20" height="14" rx="2" />
-                  <line x1="8" y1="21" x2="16" y2="21" />
-                  <line x1="12" y1="17" x2="12" y2="21" />
-                </svg>
-              }
-            }
-          </span>
-          <span class="category-name">{{ cat.label }}</span>
-          <span class="category-sub">{{ cat.subtitle }}</span>
-          @if (categoryCounts()[cat.id]) {
-            <span class="category-count">{{ categoryCounts()[cat.id] }} sản phẩm</span>
-          }
-        </button>
-      }
-    </div>
-  </div>
-</section>
+          Linh kiện PC chính hãng — Dựng cấu hình chuẩn xác
+        </h1>
 
-<!-- Live Product Catalog -->
-<section id="catalog-section" class="catalog-section" aria-labelledby="catalog-heading">
-  <div class="container">
-    <div class="section-header-row">
-      <div>
-        <h2 id="catalog-heading" class="section-title">Linh kiện nổi bật</h2>
-        <p class="section-subtitle">
-          @if (isUsingFallback()) {
-            Đang hiển thị danh mục mẫu (kết nối Backend API tại cổng 5000 để đồng bộ dữ liệu PostgreSQL)
-          } @else {
-            Đồng bộ trực tiếp từ kho dữ liệu PostgreSQL của PcMarket
-          }
+        <p class="hero-lead">
+          Chọn CPU, VGA, Mainboard, RAM và màn hình
+          từ các thương hiệu đầu bảng.
         </p>
-      </div>
-      <div class="catalog-meta-right">
-        <span class="result-count">{{ filteredProducts().length }} sản phẩm</span>
-      </div>
-    </div>
 
-    <!-- Filter Toolbar -->
-    <div class="catalog-toolbar">
-      <div class="category-pills" role="tablist" aria-label="Lọc theo danh mục">
-        <button
-          type="button"
-          role="tab"
-          class="filter-pill"
-          [class.active]="selectedCategory() === 'all'"
-          [attr.aria-selected]="selectedCategory() === 'all'"
-          (click)="selectedCategory.set('all')"
-        >
-          Tất cả
-        </button>
-        @for (cat of categories; track cat.id) {
+        <div class="hero-cta-group">
+
           <button
             type="button"
-            role="tab"
-            class="filter-pill"
-            [class.active]="selectedCategory() === cat.id"
-            [attr.aria-selected]="selectedCategory() === cat.id"
-            (click)="selectedCategory.set(cat.id)"
+            class="btn btn-primary hero-btn-lg"
+            (click)="selectCategory('all')"
           >
-            {{ cat.label }}
+            Khám phá linh kiện
+
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+
           </button>
+
+        </div>
+
+        <dl class="hero-metrics">
+
+          <div class="hero-metric-item">
+            <dt>Bảo hành chính hãng</dt>
+            <dd>36 – 84 tháng</dd>
+          </div>
+
+          <div class="hero-metric-item">
+            <dt>Giao hàng nội thành</dt>
+            <dd>Hỏa tốc 2 giờ</dd>
+          </div>
+
+        </dl>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DANH MỤC LINH KIỆN TRANG CHỦ -->
+  <section
+    class="category-section"
+    aria-labelledby="category-heading"
+  >
+    <div class="container">
+
+      <div class="section-header-row">
+
+        <div>
+
+          <h2
+            id="category-heading"
+            class="section-title"
+          >
+            Danh mục linh kiện
+          </h2>
+
+          <p class="section-subtitle">
+            Chọn nhanh nhóm linh kiện để lọc sản phẩm đang có sẵn
+          </p>
+
+        </div>
+
+      </div>
+
+      <div class="category-grid">
+
+        @for (cat of categories; track cat.id) {
+
+          <button
+            type="button"
+            class="category-tile"
+            [class.active]="selectedCategory() === cat.id"
+            (click)="selectCategory(cat.id)"
+          >
+
+            <span
+              class="category-icon"
+              aria-hidden="true"
+            >
+
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+
+                @switch (cat.id) {
+
+                  @case ('CPU') {
+                    <rect
+                      x="4"
+                      y="4"
+                      width="16"
+                      height="16"
+                      rx="2"
+                    />
+
+                    <rect
+                      x="9"
+                      y="9"
+                      width="6"
+                      height="6"
+                    />
+
+                    <path
+                      d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"
+                    />
+                  }
+
+                  @case ('VGA') {
+                    <rect
+                      x="2"
+                      y="6"
+                      width="20"
+                      height="12"
+                      rx="2"
+                    />
+
+                    <circle cx="8" cy="12" r="2.5" />
+                    <circle cx="15" cy="12" r="2.5" />
+
+                    <path d="M2 10h-1M22 14h1" />
+                  }
+
+                  @case ('Mainboard') {
+                    <rect
+                      x="3"
+                      y="3"
+                      width="18"
+                      height="18"
+                      rx="2"
+                    />
+
+                    <rect
+                      x="7"
+                      y="7"
+                      width="6"
+                      height="6"
+                    />
+
+                    <path d="M17 7v10M7 17h6" />
+                  }
+
+                  @case ('RAM') {
+                    <rect
+                      x="2"
+                      y="7"
+                      width="20"
+                      height="10"
+                      rx="1.5"
+                    />
+
+                    <path
+                      d="M6 17v2M10 17v2M14 17v2M18 17v2M6 10v4M10 10v4M14 10v4M18 10v4"
+                    />
+                  }
+
+                  @case ('SSD') {
+                    <rect
+                      x="3"
+                      y="6"
+                      width="18"
+                      height="12"
+                      rx="2"
+                    />
+
+                    <path d="M7 10h6M7 14h4M17 12h.01" />
+                  }
+
+                  @case ('PSU') {
+                    <polygon
+                      points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+                    />
+                  }
+
+                  @case ('Case') {
+                    <rect
+                      x="5"
+                      y="2"
+                      width="14"
+                      height="20"
+                      rx="2"
+                    />
+
+                    <line x1="9" y1="6" x2="15" y2="6" />
+
+                    <circle cx="12" cy="14" r="3" />
+                  }
+
+                  @default {
+                    <rect
+                      x="2"
+                      y="3"
+                      width="20"
+                      height="14"
+                      rx="2"
+                    />
+
+                    <line x1="8" y1="21" x2="16" y2="21" />
+                    <line x1="12" y1="17" x2="12" y2="21" />
+                  }
+
+                }
+
+              </svg>
+
+            </span>
+
+            <span class="category-name">
+              {{ cat.label }}
+            </span>
+
+            <span class="category-sub">
+              {{ cat.subtitle }}
+            </span>
+
+            @if (categoryCounts()[cat.id]) {
+
+              <span class="category-count">
+                {{ categoryCounts()[cat.id] }} sản phẩm
+              </span>
+
+            }
+
+          </button>
+
         }
+
       </div>
 
-      <div class="toolbar-controls">
-        <label for="catalog-search" class="sr-only">Lọc theo tên sản phẩm</label>
-        <input
-          id="catalog-search"
-          type="search"
-          class="admin-input toolbar-search"
-          placeholder="Lọc nhanh tên, thông số..."
-          [ngModel]="searchQuery()"
-          (ngModelChange)="searchQuery.set($event)"
-        />
+    </div>
+  </section>
 
-        <label for="catalog-brand" class="sr-only">Lọc theo hãng</label>
-        <select
-          id="catalog-brand"
-          class="admin-select"
-          [ngModel]="selectedBrand()"
-          (ngModelChange)="selectedBrand.set($event)"
+}
+
+<!-- DANH SÁCH SẢN PHẨM -->
+<section
+  id="catalog-section"
+  class="catalog-section"
+  aria-labelledby="catalog-heading"
+>
+
+  <div class="container">
+
+    <!-- Tiêu đề -->
+    <div class="section-header-row">
+
+      <div>
+
+        <h2
+          id="catalog-heading"
+          class="section-title"
         >
-          <option value="all">Tất cả hãng</option>
-          @for (brand of availableBrands(); track brand) {
-            <option [value]="brand">{{ brand }}</option>
+
+          @if (!catalog) {
+
+            Linh kiện nổi bật
+
+          } @else if (searchQuery()) {
+
+            Kết quả cho “{{ searchQuery() }}”
+
+          } @else {
+
+            {{
+              selectedCategory() === 'all'
+                ? 'Danh sách sản phẩm'
+                : selectedCategory()
+            }}
+
           }
-        </select>
 
-        <label for="catalog-sort" class="sr-only">Sắp xếp theo giá</label>
-        <select
-          id="catalog-sort"
-          class="admin-select"
-          [ngModel]="sortBy()"
-          (ngModelChange)="sortBy.set($event)"
-        >
-          <option value="default">Mặc định</option>
-          <option value="price-asc">Giá: Thấp đến cao</option>
-          <option value="price-desc">Giá: Cao đến thấp</option>
-        </select>
+        </h2>
+
+        @if (isUsingFallback()) {
+
+          <p class="section-subtitle">
+            Đang hiển thị sản phẩm mẫu.
+          </p>
+
+        }
+
       </div>
+
+      @if (!catalog) {
+
+        <a
+          class="btn btn-secondary"
+          routerLink="/products"
+        >
+          Xem tất cả →
+        </a>
+
+      }
+
     </div>
 
-    <!-- Loading Skeleton -->
-    @if (isLoading()) {
-      <div class="product-grid" aria-busy="true" aria-label="Đang tải sản phẩm">
-        @for (i of [1, 2, 3, 4]; track i) {
-          <div class="product-card skeleton-card">
-            <div class="skeleton-box skeleton-thumb"></div>
-            <div class="skeleton-box skeleton-line short"></div>
-            <div class="skeleton-box skeleton-line"></div>
-            <div class="skeleton-box skeleton-line medium"></div>
-          </div>
-        }
+    <!-- Bộ lọc chỉ xuất hiện tại trang sản phẩm -->
+    @if (catalog) {
+
+      <div class="catalog-toolbar">
+
+        <span
+          class="result-count"
+          aria-live="polite"
+        >
+
+          @if (isLoading()) {
+
+            Đang tải sản phẩm…
+
+          } @else {
+
+            {{ filteredProducts().length }} sản phẩm
+
+          }
+
+        </span>
+
+        <div class="toolbar-controls">
+
+          <!-- Lọc thương hiệu -->
+          <label
+            for="catalog-brand"
+            class="sr-only"
+          >
+            Lọc theo hãng
+          </label>
+
+          <select
+            id="catalog-brand"
+            class="admin-select"
+            [ngModel]="selectedBrand()"
+            (ngModelChange)="selectedBrand.set($event)"
+          >
+
+            <option value="all">
+              Tất cả hãng
+            </option>
+
+            @for (brand of availableBrands(); track brand) {
+
+              <option [value]="brand">
+                {{ brand }}
+              </option>
+
+            }
+
+          </select>
+
+          <!-- Sắp xếp giá -->
+          <label
+            for="catalog-sort"
+            class="sr-only"
+          >
+            Sắp xếp theo giá
+          </label>
+
+          <select
+            id="catalog-sort"
+            class="admin-select"
+            [ngModel]="sortBy()"
+            (ngModelChange)="sortBy.set($event)"
+          >
+
+            <option value="default">
+              Mặc định
+            </option>
+
+            <option value="price-asc">
+              Giá: Thấp đến cao
+            </option>
+
+            <option value="price-desc">
+              Giá: Cao đến thấp
+            </option>
+
+          </select>
+
+        </div>
+
       </div>
+
+    }
+
+    <!-- Trạng thái đang tải -->
+    @if (isLoading()) {
+
+      <div
+        class="product-grid"
+        aria-busy="true"
+        aria-label="Đang tải sản phẩm"
+      >
+
+        @for (i of [1, 2, 3, 4]; track i) {
+
+          <div class="product-card skeleton-card">
+
+            <div class="skeleton-box skeleton-thumb"></div>
+
+            <div class="skeleton-box skeleton-line short"></div>
+
+            <div class="skeleton-box skeleton-line"></div>
+
+            <div class="skeleton-box skeleton-line medium"></div>
+
+          </div>
+
+        }
+
+      </div>
+
     } @else if (filteredProducts().length === 0) {
-      <!-- Empty Filter State -->
+
+      <!-- Không tìm thấy sản phẩm -->
       <div class="catalog-empty">
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+        <svg
+          width="44"
+          height="44"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
           <circle cx="11" cy="11" r="8" />
-          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+
+          <line
+            x1="21"
+            y1="21"
+            x2="16.65"
+            y2="16.65"
+          />
         </svg>
-        <h3>Không tìm thấy linh kiện phù hợp</h3>
-        <p>Thử đổi từ khóa tìm kiếm hoặc xóa bộ lọc danh mục để xem toàn bộ sản phẩm.</p>
-        <button type="button" class="btn btn-secondary" (click)="resetFilters()">
+
+        <h3>
+          Không tìm thấy linh kiện phù hợp
+        </h3>
+
+        <p>
+          Thử đổi từ khóa tìm kiếm hoặc xóa bộ lọc danh mục
+          để xem toàn bộ sản phẩm.
+        </p>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="resetFilters()"
+        >
           Đặt lại bộ lọc
         </button>
+
       </div>
+
     } @else {
-      <!-- Product Grid -->
+
+      <!-- Lưới sản phẩm -->
       <div class="product-grid">
-        @for (product of filteredProducts(); track product.id) {
+
+        @for (
+          product of filteredProducts();
+          track product.id
+        ) {
+
           <article class="product-card">
+
+            <!-- Hình ảnh -->
             <div class="product-thumb">
+
               @if (product.imageUrl) {
-                <img [src]="product.imageUrl" [alt]="product.name" loading="lazy" />
+
+                <img
+                  [src]="product.imageUrl"
+                  [alt]="product.name"
+                  loading="lazy"
+                />
+
               } @else {
-                <div class="product-thumb-placeholder" aria-hidden="true">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="4" width="16" height="16" rx="2" />
-                    <rect x="9" y="9" width="6" height="6" />
-                    <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+
+                <div
+                  class="product-thumb-placeholder"
+                  aria-hidden="true"
+                >
+
+                  <svg
+                    width="40"
+                    height="40"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+
+                    <rect
+                      x="4"
+                      y="4"
+                      width="16"
+                      height="16"
+                      rx="2"
+                    />
+
+                    <rect
+                      x="9"
+                      y="9"
+                      width="6"
+                      height="6"
+                    />
+
+                    <path
+                      d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"
+                    />
+
                   </svg>
+
                   <span>{{ product.category }}</span>
+
                 </div>
+
               }
 
               @if (getDiscountPercent(product) > 0) {
-                <span class="discount-badge">-{{ getDiscountPercent(product) }}%</span>
+
+                <span class="discount-badge">
+                  -{{ getDiscountPercent(product) }}%
+                </span>
+
               }
+
             </div>
 
+            <!-- Nội dung sản phẩm -->
             <div class="product-body">
+
               <div class="product-tags">
-                <span class="badge-tag category">{{ product.category }}</span>
-                <span class="badge-tag brand">{{ product.brand }}</span>
+
+                <span class="badge-tag category">
+                  {{ product.category }}
+                </span>
+
+                <span class="badge-tag brand">
+                  {{ product.brand }}
+                </span>
+
               </div>
 
-              <h3 class="product-name">{{ product.name }}</h3>
-              <p class="product-specs">{{ product.specs || 'Linh kiện chính hãng bảo hành tiêu chuẩn' }}</p>
+              <h3 class="product-name">
+                {{ product.name }}
+              </h3>
+
+              <p class="product-specs">
+                {{
+                  product.specs ||
+                  'Linh kiện chính hãng bảo hành tiêu chuẩn'
+                }}
+              </p>
 
               <div class="product-meta">
-                <span>BH {{ product.warranty }}</span>
-                <span class="stock-dot" [class.low]="product.stock <= 5">
+
+                <span>
+                  BH {{ product.warranty }}
+                </span>
+
+                <span
+                  class="stock-dot"
+                  [class.low]="product.stock <= 5"
+                >
                   Còn {{ product.stock }} sp
                 </span>
+
               </div>
 
+              <!-- Giá và nút thêm giỏ hàng -->
               <div class="product-footer">
+
                 <div class="product-pricing">
-                  <strong class="product-price">{{ formatVnd(product.price) }}</strong>
+
+                  <strong class="product-price">
+                    {{ formatVnd(product.price) }}
+                  </strong>
+
                   @if (product.originalPrice > product.price) {
-                    <span class="product-original-price">{{ formatVnd(product.originalPrice) }}</span>
+
+                    <span class="product-original-price">
+                      {{ formatVnd(product.originalPrice) }}
+                    </span>
+
                   }
+
                 </div>
 
                 <button
@@ -328,135 +637,188 @@
                   [disabled]="product.stock <= 0"
                   (click)="addToCart(product)"
                 >
+
                   @if (recentlyAddedId() === product.id) {
+
                     Đã thêm
+
                   } @else if (product.stock <= 0) {
+
                     Hết hàng
+
                   } @else {
+
                     Thêm vào giỏ
+
                   }
+
                 </button>
+
               </div>
+
             </div>
+
           </article>
+
         }
+
       </div>
+
     }
+
   </div>
+
 </section>
 
-<!-- PC Builder AI & Compatibility Section -->
-<section id="pc-builder-section" class="builder-section" aria-labelledby="builder-heading">
-  <div class="container">
-    <div class="builder-container">
-      <div class="builder-header">
-        <div>
-          <h2 id="builder-heading" class="section-title">PC Builder &amp; Kiểm tra tương thích</h2>
-          <p class="section-subtitle">
-            Chọn nhu cầu sử dụng để xem cấu hình đã được đối chiếu Socket, chuẩn RAM và công suất nguồn
-          </p>
+<!-- CAM KẾT DỊCH VỤ -->
+@if (!catalog) {
+
+  <section
+    id="trust-section"
+    class="trust-section"
+    aria-label="Cam kết dịch vụ PcMarket"
+  >
+
+    <div class="container trust-grid">
+
+      <div class="trust-item">
+
+        <div class="trust-icon" aria-hidden="true">
+
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+            />
+          </svg>
+
         </div>
 
-        <div class="preset-tabs" role="tablist" aria-label="Chọn nhu cầu cấu hình">
-          @for (preset of builderPresets; track preset.id) {
-            <button
-              type="button"
-              role="tab"
-              class="preset-tab"
-              [class.active]="activePresetId() === preset.id"
-              [attr.aria-selected]="activePresetId() === preset.id"
-              (click)="activePresetId.set(preset.id)"
-            >
-              {{ preset.label }}
-            </button>
-          }
-        </div>
+        <h3>100% Chính hãng</h3>
+
+        <p>
+          Tem phân phối chính thức, đầy đủ hóa đơn VAT
+          và bảo hành 36 – 84 tháng.
+        </p>
+
       </div>
 
-      <div class="builder-body">
-        <div class="builder-summary-bar">
-          <p class="builder-tagline">{{ activePreset().tagline }}</p>
-          <div class="builder-compat-pill">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <span>{{ activePreset().compatibilityNote }}</span>
-          </div>
-        </div>
+      <div class="trust-item">
 
-        <div class="builder-parts-table">
-          @for (part of activePreset().parts; track part.role) {
-            <div class="builder-part-row">
-              <span class="builder-part-role">{{ part.role }}</span>
-              <div class="builder-part-info">
-                <strong>{{ part.name }}</strong>
-                <span>{{ part.spec }}</span>
-              </div>
-              <span class="builder-part-brand">{{ part.brand }}</span>
-              <strong class="builder-part-price">{{ formatVnd(part.price) }}</strong>
-            </div>
-          }
+        <div class="trust-icon" aria-hidden="true">
+
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+
         </div>
 
-        <div class="builder-footer">
-          <div class="builder-total-group">
-            <span class="builder-total-label">Tổng dự kiến trọn bộ ({{ activePreset().totalWattage }})</span>
-            <strong class="builder-total-price">{{ formatVnd(activePresetTotal()) }}</strong>
-          </div>
-          <button type="button" class="btn btn-primary hero-btn-lg" (click)="addPresetBuildToCart()">
-            Thêm trọn bộ vào giỏ hàng
-          </button>
+        <h3>Chuẩn tương thích</h3>
+
+        <p>
+          Kiểm tra chéo Socket CPU, chuẩn RAM DDR4/DDR5,
+          kích thước VGA và công suất PSU.
+        </p>
+
+      </div>
+
+      <div class="trust-item">
+
+        <div class="trust-icon" aria-hidden="true">
+
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect
+              x="1"
+              y="3"
+              width="15"
+              height="13"
+            />
+
+            <polygon
+              points="16 8 20 8 23 11 23 16 16 16 16 8"
+            />
+
+            <circle cx="5.5" cy="18.5" r="2.5" />
+            <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+
         </div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- Trust & Commitments -->
-<section id="trust-section" class="trust-section" aria-label="Cam kết dịch vụ PcMarket">
-  <div class="container trust-grid">
-    <div class="trust-item">
-      <div class="trust-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        </svg>
+        <h3>Giao hỏa tốc 2h</h3>
+
+        <p>
+          Đóng gói chống sốc chuyên dụng,
+          hỗ trợ lắp đặt và đi dây gọn gàng tận nơi.
+        </p>
+
       </div>
-      <h3>100% Chính hãng</h3>
-      <p>Tem phân phối chính thức, đầy đủ hóa đơn VAT và bảo hành 36 – 84 tháng.</p>
+
+      <div class="trust-item">
+
+        <div class="trust-icon" aria-hidden="true">
+
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect
+              x="1"
+              y="4"
+              width="22"
+              height="16"
+              rx="2"
+              ry="2"
+            />
+
+            <line x1="1" y1="10" x2="23" y2="10" />
+
+          </svg>
+
+        </div>
+
+        <h3>Trả góp 0%</h3>
+
+        <p>
+          Hỗ trợ thanh toán linh hoạt qua thẻ tín dụng,
+          VNPay, MoMo hoặc COD toàn quốc.
+        </p>
+
+      </div>
+
     </div>
 
-    <div class="trust-item">
-      <div class="trust-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      </div>
-      <h3>Chuẩn tương thích</h3>
-      <p>Kiểm tra chéo Socket CPU, chuẩn RAM DDR4/DDR5, kích thước VGA và công suất PSU.</p>
-    </div>
+  </section>
 
-    <div class="trust-item">
-      <div class="trust-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="1" y="3" width="15" height="13" />
-          <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-          <circle cx="5.5" cy="18.5" r="2.5" />
-          <circle cx="18.5" cy="18.5" r="2.5" />
-        </svg>
-      </div>
-      <h3>Giao hỏa tốc 2h</h3>
-      <p>Đóng gói chống sốc chuyên dụng, hỗ trợ lắp đặt và đi dây gọn gàng tận nơi.</p>
-    </div>
-
-    <div class="trust-item">
-      <div class="trust-icon" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
-          <line x1="1" y1="10" x2="23" y2="10" />
-        </svg>
-      </div>
-      <h3>Trả góp 0%</h3>
-      <p>Hỗ trợ thanh toán linh hoạt qua thẻ tín dụng, VNPay, MoMo hoặc COD toàn quốc.</p>
-    </div>
-  </div>
-</section>
+}

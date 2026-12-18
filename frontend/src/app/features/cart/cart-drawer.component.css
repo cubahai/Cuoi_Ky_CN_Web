@@ -1,0 +1,201 @@
+/* =====================================
+   GIỎ HÀNG DẠNG TRƯỢT
+===================================== */
+
+dialog {
+  border: 0;
+  padding: 0;
+  color: var(--text-main);
+  background: white;
+}
+
+dialog::backdrop {
+  background: #0f172a80;
+}
+
+.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(510px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+.drawer[open] {
+  animation: slide 0.2s ease-out;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] {
+    animation: none;
+  }
+}
+
+.panel {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* =====================================
+   THANH TÌM KIẾM
+===================================== */
+
+.tools {
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+input[type="search"] {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  margin: 0;
+}
+
+label,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.line {
+  justify-content: space-between;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.tools small {
+  display: block;
+  margin-top: 10px;
+}
+
+/* =====================================
+   DANH SÁCH SẢN PHẨM
+===================================== */
+
+.cart-drawer-body {
+  min-height: 90px;
+  padding: 0 20px;
+  overscroll-behavior: contain;
+}
+
+article {
+  display: grid;
+  grid-template-columns: 18px 82px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Hình ảnh sản phẩm */
+
+.thumb {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: #f1f5f9;
+  border-radius: 10px;
+  overflow: hidden;
+  color: #475569;
+  font-size: 13px;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Thông tin sản phẩm */
+
+.detail {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+small,
+.detail span {
+  color: #52647c;
+}
+
+h3 {
+  font-size: 16px;
+  line-height: 1.4;
+  margin: 4px 0 6px;
+}
+
+.detail p {
+  color: #b91c1c;
+  margin: 6px 0;
+}
+
+/* =====================================
+   THANH TOÁN
+===================================== */
+
+.pay {
+  width: 100%;
+  margin-top: 16px;
+  min-height: 44px;
+  justify-content: center;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =====================================
+   XÁC NHẬN XÓA GIỎ HÀNG
+===================================== */
+
+.confirm {
+  margin: auto;
+  width: min(380px, 90vw);
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.danger {
+  background: #b91c1c;
+  color: white;
+}
+
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 420px) {
+
+  article {
+    grid-template-columns: 18px 52px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .cart-drawer-body,
+  .tools,
+  .cart-drawer-footer {
+    padding-inline: 12px;
+  }
+
+}

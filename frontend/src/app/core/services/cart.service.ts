@@ -1,102 +1,304 @@
-import { Injectable, computed, signal } from '@angular/core';
-import { Product } from '../../admin/pages/products/products.component';
+import {
+  Injectable,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked
+} from '@angular/core';
+
+import {
+  HttpClient,
+  HttpErrorResponse
+} from '@angular/common/http';
+
+import { firstValueFrom } from 'rxjs';
+
+import { AuthService } from './auth.service';
+
+import type {
+  Product
+} from '../../admin/pages/products/products.component';
+
+import type {
+  ApiResponse
+} from './product.services';
 
 export interface CartItem {
   product: Product;
   quantity: number;
 }
 
-const CART_STORAGE_KEY = 'pcmarket_cart_v1';
-
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class CartService {
-  private readonly itemsSignal = signal<CartItem[]>(this.loadFromStorage());
-  readonly isDrawerOpen = signal<boolean>(false);
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
-  readonly items = this.itemsSignal.asReadonly();
+  private readonly url = 'http://localhost:5000/api/cart';
+
+  private readonly token = computed(() => {
+    const s = this.auth.session();
+
+    return s?.user.role === 'user'
+      ? s.token
+      : '';
+  });
+
+  private readonly rows = signal<CartItem[]>([]);
+  private readonly owner = signal('');
+
+  readonly items = computed(() =>
+    this.token() && this.owner() === this.token()
+      ? this.rows()
+      : []
+  );
 
   readonly totalItems = computed(() =>
-    this.itemsSignal().reduce((sum, item) => sum + item.quantity, 0)
+    this.items().reduce(
+      (sum, i) => sum + i.quantity,
+      0
+    )
   );
 
   readonly subtotal = computed(() =>
-    this.itemsSignal().reduce((sum, item) => sum + item.product.price * item.quantity, 0)
+    this.items().reduce(
+      (sum, i) => sum + i.quantity * i.product.price,
+      0
+    )
   );
 
-  openDrawer(): void {
-    this.isDrawerOpen.set(true);
+  readonly busy = signal(false);
+
+  readonly isDrawerOpen = signal(false);
+
+  readonly notice = signal<{
+    message: string;
+    login: boolean;
+  } | null>(null);
+
+  readonly loadFailed = signal(false);
+
+  readonly added = signal<string | null>(null);
+
+  private timer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    effect(() => {
+      const token = this.token();
+
+      untracked(() => {
+        this.owner.set('');
+        this.rows.set([]);
+        this.busy.set(false);
+        this.added.set(null);
+        this.loadFailed.set(false);
+
+        this.closeDrawer();
+
+        if (token) {
+          this.notice.set(null);
+          void this.request('GET');
+        }
+      });
+    });
   }
 
-  closeDrawer(): void {
+  private warn(message: string, login = false) {
+    this.notice.set({
+      message,
+      login
+    });
+  }
+
+  private allowed() {
+    if (!this.auth.session()) {
+      this.warn(
+        'Vui lòng đăng nhập để sử dụng giỏ hàng.',
+        true
+      );
+
+      return false;
+    }
+
+    if (!this.token()) {
+      this.warn(
+        'Giỏ hàng chỉ dành cho tài khoản khách hàng.'
+      );
+
+      return false;
+    }
+
+    return true;
+  }
+
+  openDrawer() {
+    if (!this.allowed()) return;
+
+    this.isDrawerOpen.set(true);
+
+    if (!this.busy()) {
+      void this.request('GET');
+    }
+  }
+
+  closeDrawer() {
     this.isDrawerOpen.set(false);
   }
 
-  toggleDrawer(): void {
-    this.isDrawerOpen.update((open) => !open);
+  toggleDrawer() {
+    this.isDrawerOpen()
+      ? this.closeDrawer()
+      : this.openDrawer();
   }
 
-  addItem(product: Product, quantity = 1): void {
-    if (product.stock <= 0) return;
+  async addItem(
+    product: Product,
+    quantity = 1,
+    demo = false
+  ) {
+    if (!this.allowed()) return;
 
-    this.itemsSignal.update((current) => {
-      const existing = current.find((item) => item.product.id === product.id);
-      if (existing) {
-        const nextQty = Math.min(existing.quantity + quantity, product.stock);
-        return current.map((item) =>
-          item.product.id === product.id ? { ...item, quantity: nextQty } : item
-        );
-      }
-      return [...current, { product, quantity: Math.min(quantity, product.stock) }];
-    });
-    this.saveToStorage();
-  }
+    if (
+      demo ||
+      product.stock <= 0 ||
+      product.status !== 'active'
+    ) {
+      this.warn(
+        'Sản phẩm mẫu hoặc ngừng bán không thể thêm vào giỏ.'
+      );
 
-  updateQuantity(productId: string, quantity: number): void {
-    if (quantity <= 0) {
-      this.removeItem(productId);
       return;
     }
 
-    this.itemsSignal.update((current) =>
-      current.map((item) =>
-        item.product.id === productId
-          ? { ...item, quantity: Math.min(quantity, item.product.stock) }
-          : item
-      )
+    this.added.set(null);
+
+    const ok = await this.request(
+      'POST',
+      '/items',
+      {
+        productId: product.id,
+        quantity
+      }
     );
-    this.saveToStorage();
-  }
 
-  removeItem(productId: string): void {
-    this.itemsSignal.update((current) =>
-      current.filter((item) => item.product.id !== productId)
-    );
-    this.saveToStorage();
-  }
+    if (ok) {
+      clearTimeout(this.timer);
 
-  clear(): void {
-    this.itemsSignal.set([]);
-    this.saveToStorage();
-  }
+      this.added.set(product.id);
 
-  private loadFromStorage(): CartItem[] {
-    try {
-      if (typeof localStorage === 'undefined') return [];
-      const raw = localStorage.getItem(CART_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as CartItem[]) : [];
-    } catch {
-      return [];
+      this.timer = setTimeout(
+        () => this.added.set(null),
+        1500
+      );
     }
   }
 
-  private saveToStorage(): void {
+  updateQuantity(id: string, quantity: number) {
+    if (quantity === 0) {
+      return this.removeItem(id);
+    }
+
+    return this.request(
+      'PATCH',
+      '/items/' + encodeURIComponent(id),
+      { quantity }
+    );
+  }
+
+  removeItem(id: string) {
+    return this.request(
+      'DELETE',
+      '/items/' + encodeURIComponent(id)
+    );
+  }
+
+  clear() {
+    return this.request('DELETE');
+  }
+
+  refresh() {
+    return this.request('GET');
+  }
+
+  private async request(
+    method: string,
+    path = '',
+    body?: object
+  ) {
+    if (!this.allowed()) return false;
+
+    if (this.busy()) {
+      this.warn(
+        'Giỏ hàng đang cập nhật. Vui lòng thử lại sau.'
+      );
+
+      return false;
+    }
+
+    const token = this.token();
+
+    this.busy.set(true);
+
     try {
-      if (typeof localStorage === 'undefined') return;
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this.itemsSignal()));
-    } catch {
-      // Ignore storage quota errors
+      const res = await firstValueFrom(
+        this.http.request<ApiResponse<CartItem[]>>(
+          method,
+          this.url + path,
+          {
+            body,
+            headers: {
+              Authorization: 'Bearer ' + token
+            },
+            timeout: 10000
+          }
+        )
+      );
+
+      if (this.token() !== token) return false;
+
+      if (!res.success || !Array.isArray(res.data)) {
+        throw new Error();
+      }
+
+      this.rows.set(res.data);
+      this.owner.set(token);
+      this.loadFailed.set(false);
+
+      return true;
+    } catch (e) {
+      if (this.token() !== token) return false;
+
+      const err = e instanceof HttpErrorResponse
+        ? e
+        : null;
+
+      if (err?.status === 401 || err?.status === 403) {
+        this.auth.logout();
+
+        this.warn(
+          err.status === 401
+            ? 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+            : 'Tài khoản không có quyền sử dụng giỏ hàng.',
+          true
+        );
+      } else {
+        if (method === 'GET') {
+          this.loadFailed.set(true);
+        }
+
+        this.warn(
+          err?.error?.message ||
+          'Không thể đồng bộ giỏ hàng. Vui lòng mở lại giỏ để kiểm tra.'
+        );
+      }
+
+      return false;
+    } finally {
+      if (this.token() === token) {
+        this.busy.set(false);
+      }
     }
   }
 }

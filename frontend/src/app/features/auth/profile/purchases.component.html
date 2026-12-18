@@ -1,0 +1,281 @@
+<!-- THANH LỌC TRẠNG THÁI -->
+
+<div class="bar">
+
+  @if (!historyMode()) {
+
+    <button
+      [class.active]="!filter()"
+      (click)="filter.set('')"
+    >
+      Tất cả
+    </button>
+
+    @for (tab of tabs; track tab[0]) {
+
+      <button
+        [class.active]="filter() === tab[0]"
+        (click)="filter.set(tab[0])"
+      >
+        {{ tab[1] }}
+      </button>
+
+    }
+
+  }
+
+  <button
+    [disabled]="busy()"
+    (click)="load()"
+  >
+    Tải lại
+  </button>
+
+</div>
+
+<!-- THÔNG BÁO -->
+
+@if (busy()) {
+  <p role="status">Đang cập nhật…</p>
+}
+
+@if (error()) {
+  <p role="alert">{{ error() }}</p>
+}
+
+@if (message()) {
+  <p role="status">{{ message() }}</p>
+}
+
+<!-- DANH SÁCH ĐƠN HÀNG -->
+
+@for (o of visible(); track o.id) {
+
+  <article>
+
+    <!-- Thông tin chung -->
+    <div class="row">
+
+      <b>
+        #{{ o.id.slice(0, 8) }}
+        ·
+        {{ o.createdAt | date:'dd/MM/yyyy HH:mm' }}
+      </b>
+
+      <strong [class]="o.status">
+        {{ labels[o.status] }}
+      </strong>
+
+    </div>
+
+    <!-- Danh sách sản phẩm -->
+    @for (i of o.items; track i.sku) {
+
+      <div class="item">
+
+        @if (i.imageUrl) {
+
+          <img
+            [src]="i.imageUrl"
+            alt=""
+            (error)="$any($event.target).hidden = true"
+          >
+
+        }
+
+        <div>
+
+          {{ i.name }}
+
+          <br>
+
+          {{ money.format(i.price) }} ₫
+          ×
+          {{ i.qty }}
+
+        </div>
+
+      </div>
+
+    }
+
+    <!-- Tổng tiền và thao tác -->
+    <div class="row">
+
+      <b>
+        {{ o.paymentMethod }}
+        ·
+        {{ money.format(o.total) }} ₫
+      </b>
+
+      <button
+        [disabled]="busy()"
+        (click)="open(box, o, 'detail')"
+      >
+        Xem chi tiết
+      </button>
+
+      @if (
+        o.status === 'pending' &&
+        o.paymentStatus === 'unpaid'
+      ) {
+
+        <button
+          class="cancelled"
+          [disabled]="busy()"
+          (click)="open(box, o, 'cancel')"
+        >
+          Hủy đơn
+        </button>
+
+      } @else if (o.status === 'shipping') {
+
+        <button
+          class="active"
+          [disabled]="busy()"
+          (click)="open(box, o, 'receive')"
+        >
+          Đã nhận được hàng
+        </button>
+
+      }
+
+    </div>
+
+  </article>
+
+} @empty {
+
+  @if (!busy() && !error()) {
+
+    <p>Chưa có đơn hàng trong mục này.</p>
+
+  }
+
+}
+
+<!-- MODAL CHI TIẾT VÀ XÁC NHẬN -->
+
+<dialog
+  #box
+  aria-labelledby="order-title"
+>
+
+  @if (selected(); as o) {
+
+    <h2 id="order-title">
+
+      {{
+        action() === 'detail'
+          ? 'Chi tiết đơn hàng'
+          : action() === 'cancel'
+            ? 'Hủy đơn hàng?'
+            : 'Bạn đã nhận được hàng?'
+      }}
+
+    </h2>
+
+    <p>
+      Mã đơn · {{ o.id }}
+    </p>
+
+    <p>
+      {{ o.name }}
+      ·
+      {{ o.phone }}
+
+      <br>
+
+      {{ o.address }}
+    </p>
+
+    @if (o.notes) {
+
+      <p>
+        Ghi chú · {{ o.notes }}
+      </p>
+
+    }
+
+    @for (i of o.items; track i.sku) {
+
+      <p>
+        {{ i.name }}
+        ·
+        {{ i.qty }}
+        ×
+        {{ money.format(i.price) }} ₫
+      </p>
+
+    }
+
+    <p>
+
+      {{ labels[o.status] }}
+
+      ·
+
+      {{
+        o.paymentStatus === 'paid'
+          ? 'Đã thanh toán'
+          : 'Chưa thanh toán'
+      }}
+
+    </p>
+
+    <b>
+      {{ o.paymentMethod }}
+      ·
+      {{ money.format(o.total) }} ₫
+    </b>
+
+    @if (action() === 'receive') {
+
+      <p>
+        Chỉ xác nhận sau khi bạn đã nhận hàng và trả tiền.
+      </p>
+
+    }
+
+    @if (action() === 'cancel') {
+
+      <p>
+        Bạn sẽ không thể khôi phục đơn đã hủy.
+      </p>
+
+    }
+
+    <div class="bar">
+
+      <button
+        autofocus
+        (click)="box.close()"
+      >
+        {{
+          action() === 'detail'
+            ? 'Đóng'
+            : 'Quay lại'
+        }}
+      </button>
+
+      @if (action() !== 'detail') {
+
+        <button
+          class="active"
+          [disabled]="busy()"
+          (click)="confirm(box)"
+        >
+          {{
+            action() === 'cancel'
+              ? 'Xác nhận hủy'
+              : 'Xác nhận đã nhận hàng'
+          }}
+        </button>
+
+      }
+
+    </div>
+
+  }
+
+</dialog>

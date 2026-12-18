@@ -1,0 +1,384 @@
+<dialog
+  #box
+  class="drawer"
+  aria-labelledby="bag-title"
+  (cancel)="cart.closeDrawer()"
+  (click)="$event.target === box ? cart.closeDrawer() : null"
+>
+
+  <div class="panel">
+
+    <!-- TIÊU ĐỀ GIỎ HÀNG -->
+    <div class="cart-drawer-header">
+
+      <h2 id="bag-title">
+        Giỏ hàng ({{ cart.totalItems() }})
+      </h2>
+
+      <button
+        type="button"
+        class="icon-close-btn"
+        aria-label="Đóng giỏ hàng"
+        (click)="cart.closeDrawer()"
+      >
+        ✕
+      </button>
+
+    </div>
+
+    <!-- LỖI TẢI DỮ LIỆU -->
+    @if (cart.loadFailed()) {
+
+      <div class="cart-empty">
+
+        <p>Chưa tải được giỏ hàng.</p>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cart.openDrawer()"
+        >
+          Thử lại
+        </button>
+
+      </div>
+
+    } @else if (!cart.items().length) {
+
+      <!-- GIỎ HÀNG TRỐNG -->
+      <div class="cart-empty">
+
+        @if (cart.busy()) {
+
+          <p role="status">
+            Đang tải giỏ hàng…
+          </p>
+
+        } @else {
+
+          <strong>
+            Giỏ hàng đang trống
+          </strong>
+
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="shop()"
+          >
+            Xem linh kiện
+          </button>
+
+        }
+
+      </div>
+
+    } @else {
+
+      <!-- THANH TÌM KIẾM -->
+      <div class="tools">
+
+        <input
+          type="search"
+          #search
+          aria-label="Tìm trong giỏ hàng"
+          placeholder="Tìm sản phẩm trong giỏ hàng"
+          [value]="query()"
+          (input)="query.set(search.value)"
+        />
+
+        <!-- Chọn tất cả và xóa giỏ -->
+        <div class="line">
+
+          <label>
+
+            <input
+              type="checkbox"
+              #all
+              [disabled]="cart.busy() || !available().length"
+              [checked]="
+                !!available().length &&
+                selected().length === available().length
+              "
+              [indeterminate]="
+                !!selected().length &&
+                selected().length < available().length
+              "
+              (change)="selectAll(all.checked)"
+            />
+
+            Chọn tất cả ({{ available().length }})
+
+          </label>
+
+          <button
+            type="button"
+            class="cart-remove-btn"
+            [disabled]="cart.busy()"
+            (click)="confirmBox.showModal()"
+          >
+            Xóa giỏ hàng
+          </button>
+
+        </div>
+
+        @if (query().trim()) {
+
+          <small>
+            Hiện {{ visible().length }}/{{ cart.items().length }}
+            loại. Chọn tất cả áp dụng cho cả giỏ.
+          </small>
+
+        }
+
+      </div>
+
+      <!-- DANH SÁCH SẢN PHẨM -->
+      <div
+        class="cart-drawer-body"
+        [attr.inert]="cart.busy() ? '' : null"
+      >
+
+        @for (
+          item of visible();
+          track item.product.id
+        ) {
+
+          @let p = item.product;
+
+          <article>
+
+            <!-- Checkbox sản phẩm -->
+            <input
+              type="checkbox"
+              [attr.aria-label]="'Chọn ' + p.name"
+              [disabled]="!valid(item)"
+              [checked]="
+                valid(item) &&
+                !skipped().has(p.id)
+              "
+              (change)="toggle(p.id)"
+            />
+
+            <!-- Hình ảnh sản phẩm -->
+            <div class="thumb">
+
+              @if (
+                p.imageUrl &&
+                !broken().has(p.id)
+              ) {
+
+                <img
+                  [src]="p.imageUrl"
+                  alt=""
+                  (error)="imageError(p.id)"
+                />
+
+              } @else {
+
+                {{ p.category }}
+
+              }
+
+            </div>
+
+            <!-- Thông tin sản phẩm -->
+            <div class="detail">
+
+              <small>
+                {{ p.brand }} · {{ p.category }}
+              </small>
+
+              <h3>
+                {{ p.name }}
+              </h3>
+
+              <span>
+                Đơn giá {{ money.format(p.price) }}đ
+              </span>
+
+              <!-- Trạng thái tồn kho -->
+              @if (!valid(item)) {
+
+                <p role="status">
+
+                  {{
+                    p.stock <= 0
+                      ? 'Hết hàng'
+                      : p.status !== 'active'
+                        ? 'Ngừng bán'
+                        : 'Chỉ còn ' + p.stock + ' sản phẩm'
+                  }}
+
+                </p>
+
+              }
+
+              <!-- Tăng giảm số lượng -->
+              <div class="line">
+
+                <div class="qty-stepper">
+
+                  <button
+                    type="button"
+                    class="qty-btn"
+                    aria-label="Giảm số lượng"
+                    [disabled]="
+                      p.status !== 'active' ||
+                      p.stock < 1
+                    "
+                    (click)="cart.updateQuantity(
+                      p.id,
+                      item.quantity > p.stock
+                        ? p.stock
+                        : item.quantity - 1
+                    )"
+                  >
+                    −
+                  </button>
+
+                  <span class="qty-val">
+                    {{ item.quantity }}
+                  </span>
+
+                  <button
+                    type="button"
+                    class="qty-btn"
+                    aria-label="Tăng số lượng"
+                    [disabled]="
+                      p.status !== 'active' ||
+                      item.quantity >= p.stock
+                    "
+                    (click)="cart.updateQuantity(
+                      p.id,
+                      item.quantity + 1
+                    )"
+                  >
+                    +
+                  </button>
+
+                </div>
+
+                <button
+                  type="button"
+                  class="cart-remove-btn"
+                  (click)="cart.removeItem(p.id)"
+                >
+                  Xóa
+                </button>
+
+              </div>
+
+              <!-- Thành tiền từng sản phẩm -->
+              <div class="line">
+
+                <span>Thành tiền</span>
+
+                <strong>
+                  {{ money.format(p.price * item.quantity) }}đ
+                </strong>
+
+              </div>
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <!-- Không tìm thấy sản phẩm -->
+          <p>
+            Không tìm thấy sản phẩm phù hợp.
+          </p>
+
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="query.set('')"
+          >
+            Xóa tìm kiếm
+          </button>
+
+        }
+
+      </div>
+
+      <!-- TỔNG THANH TOÁN -->
+      <div class="cart-drawer-footer">
+
+        <small aria-live="polite">
+          Đã chọn {{ count() }} sản phẩm trong toàn bộ giỏ
+        </small>
+
+        <div class="line">
+
+          <strong>
+            Tổng thanh toán
+          </strong>
+
+          <b class="cart-subtotal-val">
+            {{ money.format(total()) }}đ
+          </b>
+
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-primary pay"
+          [disabled]="!count() || cart.busy()"
+          (click)="checkout()"
+        >
+
+          {{
+            cart.busy()
+              ? 'Đang cập nhật…'
+              : 'Tiến hành đặt hàng'
+          }}
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- HỘP THOẠI XÁC NHẬN XÓA GIỎ HÀNG -->
+    <dialog
+      #confirmBox
+      class="confirm"
+      aria-labelledby="clear-title"
+    >
+
+      <h3 id="clear-title">
+        Xóa toàn bộ giỏ hàng?
+      </h3>
+
+      <p>
+        Cả những sản phẩm không hiển thị trong kết quả
+        tìm kiếm cũng sẽ bị xóa.
+      </p>
+
+      <div class="line">
+
+        <button
+          type="button"
+          autofocus
+          class="btn btn-secondary"
+          (click)="confirmBox.close()"
+        >
+          Hủy
+        </button>
+
+        <button
+          type="button"
+          class="btn danger"
+          (click)="confirmBox.close(); clear()"
+        >
+          Xóa tất cả
+        </button>
+
+      </div>
+
+    </dialog>
+
+  </div>
+
+</dialog>

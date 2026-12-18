@@ -1,0 +1,123 @@
+<main>
+  <section aria-labelledby="heading">
+
+    <!-- Logo -->
+    <a
+      routerLink="/"
+      class="brand"
+      aria-label="PcMarket – về trang chủ"
+    >
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <rect
+          x="4"
+          y="4"
+          width="16"
+          height="16"
+          rx="2"
+        />
+
+        <rect
+          x="9"
+          y="9"
+          width="6"
+          height="6"
+        />
+
+        <path
+          d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"
+        />
+      </svg>
+
+      Pc<strong>Market</strong>
+    </a>
+
+    <!-- Tiêu đề -->
+    <h1 id="heading">Đăng nhập</h1>
+
+    <p>Sử dụng tài khoản PcMarket của bạn.</p>
+
+    <!-- Form đăng nhập -->
+    <form (ngSubmit)="submit()" novalidate>
+
+      <!-- Email -->
+      <div>
+        <label for="email">Email</label>
+
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autocomplete="username"
+          [(ngModel)]="email"
+          required
+          [readonly]="busy()"
+        />
+      </div>
+
+      <!-- Mật khẩu -->
+      <div>
+        <label for="password">Mật khẩu</label>
+
+        <div class="control">
+          <input
+            id="password"
+            name="password"
+            class="secret"
+            [type]="visible() ? 'text' : 'password'"
+            autocomplete="current-password"
+            [(ngModel)]="password"
+            required
+            [readonly]="busy()"
+          />
+
+          <button
+            type="button"
+            class="toggle"
+            (click)="visible.set(!visible())"
+            [attr.aria-label]="visible()
+              ? 'Ẩn mật khẩu'
+              : 'Hiện mật khẩu'"
+          >
+            {{ visible() ? 'Ẩn' : 'Hiện' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Thông báo lỗi -->
+      @if (error()) {
+        <small role="alert">
+          {{ error() }}
+        </small>
+      }
+
+      <!-- Nút đăng nhập -->
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="busy()"
+      >
+        {{ busy() ? 'Đang đăng nhập…' : 'Đăng nhập' }}
+      </button>
+
+    </form>
+
+    <!-- Chuyển đến trang đăng ký -->
+    <a class="back" routerLink="/register">
+      Chưa có tài khoản? Đăng ký
+    </a>
+
+    <!-- Quay về trang chủ -->
+    <a class="back" routerLink="/">
+      ← Quay lại trang chủ
+    </a>
+
+  </section>
+</main>

@@ -1,0 +1,420 @@
+<div class="checkout">
+
+  <h1>Thông tin đặt hàng</h1>
+
+  @if (!auth.session()) {
+
+    <p>Vui lòng đăng nhập để tiếp tục.</p>
+
+    <a
+      class="btn btn-primary"
+      routerLink="/login"
+    >
+      Đăng nhập
+    </a>
+
+  } @else if (auth.session()?.user?.role !== 'user') {
+
+    <p>
+      Chỉ tài khoản khách hàng mới có thể đặt hàng.
+    </p>
+
+  } @else if (receipt(); as order) {
+
+    <!-- ĐẶT HÀNG THÀNH CÔNG -->
+
+    <section role="status">
+
+      <h2>Đặt hàng thành công</h2>
+
+      <p>Cảm ơn bạn đã mua sắm tại PcMarket.</p>
+
+      <p>
+        Mã đơn hàng
+        <strong>{{ order.id }}</strong>
+      </p>
+
+      <p>
+        Trạng thái · Chờ xác nhận
+      </p>
+
+      <div class="amount">
+
+        Thanh toán khi nhận hàng (COD)
+
+        <strong>
+          {{ money.format(order.total) }} ₫
+        </strong>
+
+      </div>
+
+      <div
+        class="actions"
+        style="flex-wrap: wrap"
+      >
+
+        <a
+          class="btn btn-secondary"
+          routerLink="/products"
+        >
+          Tiếp tục mua sắm
+        </a>
+
+        <a
+          class="btn btn-primary"
+          routerLink="/profile"
+          fragment="orders"
+        >
+          Xem đơn mua
+        </a>
+
+      </div>
+
+    </section>
+
+  } @else if (sending() || loading() || cart.busy()) {
+
+    <p role="status">
+
+      {{
+        sending()
+          ? 'Đang đặt hàng…'
+          : 'Đang tải thông tin…'
+      }}
+
+    </p>
+
+  } @else if (!email) {
+
+    <p role="alert">{{ error() }}</p>
+
+    <button
+      class="btn btn-secondary"
+      (click)="loadProfile()"
+    >
+      Thử lại
+    </button>
+
+  } @else if (cart.loadFailed() || !lines().length) {
+
+    <p role="alert">
+
+      {{
+        error() ||
+        'Vui lòng kiểm tra giỏ và chọn lại sản phẩm còn hàng.'
+      }}
+
+    </p>
+
+    <button
+      class="btn btn-primary"
+      (click)="cart.openDrawer()"
+    >
+      Mở giỏ hàng
+    </button>
+
+  } @else {
+
+    <form
+      class="columns"
+      (ngSubmit)="review(box)"
+      novalidate
+    >
+
+      <!-- THÔNG TIN NGƯỜI NHẬN -->
+
+      <section>
+
+        <h2>Thông tin người nhận</h2>
+
+        <p class="hint">
+          Thay đổi tại đây chỉ áp dụng cho đơn hàng này.
+        </p>
+
+        <label for="ship-name">
+          Họ và tên <em>*</em>
+        </label>
+
+        <input
+          id="ship-name"
+          name="name"
+          autocomplete="name"
+          required
+          [(ngModel)]="form.name"
+          #name="ngModel"
+        >
+
+        @if (
+          (submitted || name.touched) &&
+          nameInvalid
+        ) {
+
+          <small role="alert">
+            Nhập họ tên từ 1 đến 150 ký tự.
+          </small>
+
+        }
+
+        <label for="ship-phone">
+          Số điện thoại <em>*</em>
+        </label>
+
+        <input
+          id="ship-phone"
+          name="phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel"
+          required
+          [(ngModel)]="form.phone"
+          #phone="ngModel"
+        >
+
+        @if (
+          (submitted || phone.touched) &&
+          phoneInvalid
+        ) {
+
+          <small role="alert">
+            Nhập 10 chữ số, bắt đầu bằng 0.
+          </small>
+
+        }
+
+        <label for="ship-email">
+          Email tài khoản
+        </label>
+
+        <input
+          id="ship-email"
+          type="email"
+          [value]="email"
+          readonly
+        >
+
+        <label for="ship-address">
+          Địa chỉ giao hàng <em>*</em>
+        </label>
+
+        <textarea
+          id="ship-address"
+          name="address"
+          rows="3"
+          required
+          autocomplete="street-address"
+          placeholder="Số nhà, tên đường, phường/xã, tỉnh/thành phố"
+          [(ngModel)]="form.address"
+          #address="ngModel"
+        ></textarea>
+
+        @if (
+          (submitted || address.touched) &&
+          !form.address.trim()
+        ) {
+
+          <small role="alert">
+            Vui lòng nhập địa chỉ giao hàng.
+          </small>
+
+        }
+
+        <label for="ship-notes">
+          Ghi chú (không bắt buộc)
+        </label>
+
+        <textarea
+          id="ship-notes"
+          name="notes"
+          rows="2"
+          placeholder="Ghi chú cho người giao hàng"
+          [(ngModel)]="form.notes"
+        ></textarea>
+
+        <label>Phương thức thanh toán</label>
+
+        <p>
+          ✓ Thanh toán khi nhận hàng (COD)
+        </p>
+
+      </section>
+
+      <!-- DANH SÁCH SẢN PHẨM -->
+
+      <section>
+
+        <h2>Sản phẩm đã chọn</h2>
+
+        @for (i of lines(); track i.product.id) {
+
+          @let p = i.product;
+
+          <article>
+
+            <div class="thumb">
+
+              @if (p.imageUrl && !broken().has(p.id)) {
+
+                <img
+                  [src]="p.imageUrl"
+                  alt=""
+                  (error)="imageError(p.id)"
+                >
+
+              } @else {
+
+                {{ p.category }}
+
+              }
+
+            </div>
+
+            <div>
+
+              <strong>{{ p.name }}</strong>
+
+              <p>
+                {{ money.format(p.price) }}đ
+                ×
+                {{ i.quantity }}
+              </p>
+
+              <b>
+                {{ money.format(p.price * i.quantity) }}đ
+              </b>
+
+            </div>
+
+          </article>
+
+        }
+
+        <div class="total">
+
+          <strong>Tổng thanh toán</strong>
+
+          <b>
+            {{ money.format(total()) }}đ
+          </b>
+
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="cart.openDrawer()"
+        >
+          Điều chỉnh giỏ hàng
+        </button>
+
+        @if (error()) {
+          <small role="alert">{{ error() }}</small>
+        }
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="sending()"
+        >
+          Xác nhận đặt hàng
+        </button>
+
+      </section>
+
+    </form>
+
+    <!-- MODAL XÁC NHẬN ĐƠN HÀNG -->
+
+    <dialog
+      #box
+      aria-labelledby="confirm-title"
+    >
+
+      <div class="heading">
+
+        <svg
+          width="44"
+          height="44"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M3 7l9-5 9 5v10l-9 5-9-5z
+               M3 7l9 5 9-5
+               M12 12v10
+               M7.5 4.5l9 5"
+          />
+        </svg>
+
+        <h2 id="confirm-title">
+          Xác nhận đơn hàng
+        </h2>
+
+        <button
+          type="button"
+          aria-label="Đóng"
+          (click)="box.close()"
+        >
+          ×
+        </button>
+
+      </div>
+
+      <p class="hint">
+        Kiểm tra thông tin giao hàng trước khi đặt.
+      </p>
+
+      <div class="recipient">
+
+        <strong>
+          {{ form.name.trim() }}
+        </strong>
+
+        · {{ form.phone.trim() }}
+
+        <div>
+          {{ form.address.trim() }}
+        </div>
+
+      </div>
+
+      <div class="amount">
+
+        Thanh toán khi nhận hàng (COD)
+
+        <strong>
+          {{ money.format(total()) }} ₫
+        </strong>
+
+      </div>
+
+      <div class="actions">
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          autofocus
+          (click)="box.close()"
+        >
+          Quay lại
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="sending()"
+          (click)="submit(box)"
+        >
+          Đặt hàng
+        </button>
+
+      </div>
+
+    </dialog>
+
+  }
+
+</div>
