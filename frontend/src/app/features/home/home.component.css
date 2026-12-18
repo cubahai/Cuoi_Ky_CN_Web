@@ -38,6 +38,112 @@
 .toolbar-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 .toolbar-search { flex: 1; min-width: 220px; }
 
+/* price filter */
+.price-filter { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; margin: 0; width: 100%;}
+.price-filter label { font-size: 0.875rem; font-weight: 500; color: var(--text-main); white-space: nowrap;}
+
+/* Ô nhập giá */
+.price-filter .admin-input {
+  width: 150px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--text-main);
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.price-filter .admin-input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Nút áp dụng */
+.price-filter .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.5rem;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.price-filter .btn-primary:hover {
+  filter: brightness(0.92);
+}
+
+.price-filter .btn-primary:active {
+  transform: translateY(1px);
+}
+
+/* Nút xóa giá */
+.price-filter .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 1.125rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--text-main);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.price-filter .btn-secondary:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+/* Thông báo lỗi */
+.price-filter-error {
+  flex-basis: 100%;
+  color: #dc2626;
+  font-size: 0.8125rem;
+  margin-top: 0.125rem;
+}
+
+/* Responsive điện thoại */
+@media (max-width: 600px) {
+  .price-filter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+
+  .price-filter label {
+    display: none;
+  }
+
+  .price-filter .admin-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .price-filter .btn-primary,
+  .price-filter .btn-secondary {
+    width: 100%;
+  }
+
+  .price-filter-error {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 1120px) {
   .category-grid { grid-template-columns: repeat(4, 1fr); }
 }

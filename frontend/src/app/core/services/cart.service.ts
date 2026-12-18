@@ -158,7 +158,7 @@ export class CartService {
     quantity = 1,
     demo = false
   ) {
-    if (!this.allowed()) return;
+    if (!this.allowed()) return false;
 
     if (
       demo ||
@@ -169,7 +169,7 @@ export class CartService {
         'Sản phẩm mẫu hoặc ngừng bán không thể thêm vào giỏ.'
       );
 
-      return;
+      return false;
     }
 
     this.added.set(null);
@@ -193,6 +193,8 @@ export class CartService {
         1500
       );
     }
+
+    return ok;
   }
 
   updateQuantity(id: string, quantity: number) {

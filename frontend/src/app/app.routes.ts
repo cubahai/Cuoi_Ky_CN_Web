@@ -28,6 +28,7 @@ export const routes: Routes = [
       // Danh sách sản phẩm
       {
         path: 'products',
+        pathMatch: 'full',
 
         title: 'Sản phẩm | PcMarket',
 
@@ -35,6 +36,18 @@ export const routes: Routes = [
           import(
             './features/home/home.component'
           ).then(m => m.HomeComponent),
+      },
+
+      // Chi tiết sản phẩm
+      {
+        path: 'products/:id',
+
+        title: 'Chi tiết sản phẩm | PcMarket',
+
+        loadComponent: () =>
+          import(
+            './features/product-detail/product-detail.component'
+          ).then(m => m.ProductDetailComponent),
       },
 
       // Trang đặt hàng

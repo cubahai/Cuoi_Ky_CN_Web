@@ -15,11 +15,13 @@ PcMarket là đồ án cuối kỳ môn Công nghệ Web. Khách hàng có thể
 | Nhóm | Chức năng hiện có |
 | --- | --- |
 | Tài khoản | Đăng ký, đăng nhập, đăng xuất, xem và sửa hồ sơ, đổi mật khẩu. Admin và khách dùng chung trang đăng nhập. Tài khoản đăng ký mới có quyền `user`. |
-| Trang chủ và sản phẩm | Tách danh sách sang `/products`, dùng chung thanh tìm kiếm, lọc theo danh mục và hãng, sắp xếp theo giá. |
+| Trang chủ và sản phẩm | Tách danh sách sang `/products`; tìm kiếm theo từ khóa, lọc theo danh mục, hãng và khoảng giá; sắp xếp theo giá; phân trang có tổng số kết quả, giữ các bộ lọc khi chuyển trang. |
 | Giỏ hàng | Lưu riêng theo tài khoản trong PostgreSQL. Khách cần đăng nhập để thêm hàng, có thể tìm trong giỏ, đổi số lượng, xóa và tự chọn sản phẩm cần mua. |
 | Đặt hàng | Điền sẵn thông tin từ hồ sơ, cho phép đổi địa chỉ riêng cho từng đơn. Khách xác nhận thanh toán khi nhận hàng (COD). Hệ thống lưu đơn, trừ kho và chỉ xóa các món đã đặt khỏi giỏ. |
 | Đơn mua và lịch sử | Xem chi tiết, lọc theo trạng thái, hủy đơn chờ xác nhận và xác nhận đã nhận hàng. Đơn hoàn thành chuyển sang Lịch sử mua. |
+| Chi tiết sản phẩm | Mở trang chi tiết khi khách chọn sản phẩm, hiển thị ảnh, giá, thông số, bảo hành và tồn kho. |
 | Quản lý sản phẩm | Trang Admin đã gọi API để xem, thêm, sửa, xóa sản phẩm và tải ảnh lên. |
+| Lượt bán và sản phẩm bán chạy | API tổng hợp số lượng từ các dòng hàng của đơn completed và paid; trang chủ hiển thị tối đa 10 sản phẩm active bán chạy nhất cùng lượt bán. |
 
 ## 3. Công việc còn lại
 
@@ -37,10 +39,8 @@ PcMarket là đồ án cuối kỳ môn Công nghệ Web. Khách hàng có thể
 
 | Phần việc | Kết quả cần đạt |
 | --- | --- |
-| Chi tiết sản phẩm | Mở trang chi tiết khi khách chọn sản phẩm, hiển thị ảnh, giá, thông số, bảo hành và tồn kho. |
-| Lọc theo khoảng giá | Cho phép nhập giá thấp nhất và cao nhất, kết hợp với bộ lọc hiện có. |
-| Phân trang | Giữ từ khóa, bộ lọc và thứ tự sắp xếp khi chuyển trang. |
-| **Lượt bán và sản phẩm nổi bật** | Hiển thị số lượng đã bán trên từng thẻ sản phẩm. Thay 8 sản phẩm đầu danh sách hiện tại bằng tối đa 10 sản phẩm bán chạy nhất trên trang chủ. |
+| Lọc theo khoảng giá | ✅ Đã hoàn thành: nhập giá thấp nhất/cao nhất, kiểm tra giá âm và khoảng giá không hợp lệ; kết hợp tìm kiếm, danh mục, hãng và sắp xếp. |
+| Phân trang | ✅ Đã hoàn thành: API trả tổng số sản phẩm, tổng số trang và trang hiện tại; giao diện giữ từ khóa, bộ lọc và thứ tự sắp xếp khi chuyển trang. |
 
 ## 4. Định hướng phát triển
 
@@ -52,52 +52,85 @@ PcMarket là đồ án cuối kỳ môn Công nghệ Web. Khách hàng có thể
 
 **Nhóm sản phẩm**
 
-- Dùng lại `GET /api/products/:id` cho trang chi tiết. Mở rộng `GET /api/products` để lọc và sắp xếp trước khi phân trang. Trả kèm tổng số kết quả để giao diện tính số trang.
-- Nối `order_items` với `orders` qua mã đơn. Chỉ cộng `order_items.qty` theo SKU của đơn `completed`. Sản phẩm chưa bán hiển thị 0. Xếp giảm dần theo số lượng đã bán để chọn 10 sản phẩm nổi bật.
+- Mở rộng `GET /api/products` để lọc và sắp xếp trước khi phân trang. Trả kèm tổng số kết quả để giao diện tính số trang.
 
 ## 5. Cây thư mục dự án hiện tại
 
-Cây dưới đây giữ các đường dẫn chính của bản mã nguồn gốc, lược bớt thư viện, bộ nhớ đệm và các tệp cấu hình công cụ.
+Cây dưới đây phản ánh các thư mục và tệp chính đang có trong dự án. Bỏ qua thư viện cài đặt, tệp build, cấu hình riêng trong `.env` và các thư mục công cụ AI. Frontend đang chạy từ `frontend/src`; `frontend/source` là bản mã nguồn cũ được giữ lại.
 
 ```text
 Cuoi_Ky_CN_Web/
 ├── README.md
 ├── .gitignore
-├── index.js                       # Thử nghiệm Gemini
+├── AGENTS.md
+├── Agent.md
+├── PcMarket_Final.sql
+├── index.js                         # Thử nghiệm Gemini
 ├── backend/
-│   ├── .env                       # Cấu hình riêng từng máy
 │   ├── .env.example
 │   ├── package.json
 │   ├── package-lock.json
-│   ├── index.js                   # Thử nghiệm Gemini
-│   ├── uploads/products/           # Ảnh sản phẩm
+│   ├── index.js                     # Thử nghiệm Gemini
+│   ├── uploads/
+│   │   └── products/                # Ảnh sản phẩm tải lên
 │   └── src/
-│       ├── app.js                 # Điểm khởi động Backend
-│       ├── config/database.js     # Kết nối PostgreSQL
-│       ├── routes/                # Đường dẫn API
-│       ├── controller/            # Nhận yêu cầu và trả kết quả
-│       ├── services/              # Xử lý nghiệp vụ
-│       ├── models/                # Truy vấn dữ liệu
-│       └── middlewares/           # Xử lý lỗi, tải ảnh
+│       ├── app.js                   # Khởi tạo Express và API
+│       ├── config/
+│       │   └── database.js          # Kết nối PostgreSQL
+│       ├── routes/
+│       ├── controller/
+│       ├── services/
+│       ├── models/
+│       └── middlewares/
 └── frontend/
+    ├── .gitignore
+    ├── .prettierrc
     ├── angular.json
+    ├── README.md
     ├── package.json
     ├── package-lock.json
+    ├── tsconfig.json
+    ├── tsconfig.app.json
+    ├── tsconfig.spec.json
     ├── public/
-    ├── source/                    # Bản cũ, Angular đang dùng src/
-    └── src/
+    ├── source/                      # Bản mã nguồn cũ
+    └── src/                         # Mã Angular đang sử dụng
+        ├── index.html
         ├── main.ts
         ├── styles.css
         └── app/
+            ├── app.ts
+            ├── app.html
+            ├── app.css
+            ├── app.config.ts
             ├── app.routes.ts
-            ├── admin/pages/       # Các trang quản trị
-            ├── core/services/     # Tài khoản, giỏ hàng, sản phẩm
-            ├── layouts/storefront-layout/
-            └── features/
-                ├── auth/          # Đăng ký, đăng nhập, hồ sơ và đơn mua
-                ├── home/          # Trang chủ và danh sách sản phẩm
-                ├── cart/          # Giỏ hàng dạng trượt
-                └── checkout/      # Đặt hàng và thanh toán COD
+            ├── admin/
+            │   ├── admin.routes.ts
+            │   └── pages/
+            │       ├── dashboard/
+            │       ├── customers/
+            │       ├── inventory/
+            │       ├── orders/
+            │       ├── products/
+            │       ├── promotions/
+            │       └── settings/
+            ├── core/
+            │   ├── categories.ts
+            │   └── services/
+            │       ├── auth.service.ts
+            │       ├── cart.service.ts
+            │       └── product.services.ts
+            ├── features/
+            │   ├── auth/
+            │   │   ├── login/
+            │   │   ├── register/
+            │   │   └── profile/      # Hồ sơ và lịch sử mua
+            │   ├── cart/              # Giỏ hàng dạng drawer
+            │   ├── checkout/
+            │   ├── home/              # Trang chủ và danh sách sản phẩm
+            │   └── product-detail/
+            └── layouts/
+                └── storefront-layout/
 ```
 
 ## 6. Cài đặt và chạy trên Windows

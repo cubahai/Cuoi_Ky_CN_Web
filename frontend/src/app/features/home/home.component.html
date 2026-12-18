@@ -68,6 +68,74 @@
     </div>
   </section>
 
+  <!-- SẢN PHẨM BÁN CHẠY HOẶC SẢN PHẨM MỚI NHẤT -->
+  <section class="catalog-section best-selling-section" aria-labelledby="best-selling-heading">
+    <div class="container">
+      <div class="section-header-row">
+        <div>
+          <h2 id="best-selling-heading" class="section-title">
+            {{ showingLatestProducts() ? 'SẢN PHẨM MỚI NHẤT' : 'SẢN PHẨM BÁN CHẠY' }}
+          </h2>
+          @if (showingLatestProducts()) {
+            <p class="section-subtitle">Sản phẩm bán chạy chưa có dữ liệu, đây là các sản phẩm mới nhất.</p>
+          }
+        </div>
+      </div>
+      @if (isBestSellingLoading()) {
+        <div class="product-grid" aria-busy="true" aria-label="Đang tải sản phẩm">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="product-card skeleton-card">
+              <div class="skeleton-box skeleton-thumb"></div>
+              <div class="skeleton-box skeleton-line short"></div>
+              <div class="skeleton-box skeleton-line"></div>
+              <div class="skeleton-box skeleton-line medium"></div>
+            </div>
+          }
+        </div>
+      } @else if (bestSellingProducts().length) {
+        <div class="product-grid">
+          @for (product of bestSellingProducts(); track product.id) {
+            <article class="product-card">
+              <a class="product-card-link" [routerLink]="['/products', product.id]">
+                <div class="product-thumb">
+                  @if (product.imageUrl) {
+                    <img [src]="product.imageUrl" [alt]="product.name" loading="lazy">
+                  } @else {
+                    <div class="product-thumb-placeholder" aria-hidden="true"><span>{{ product.category }}</span></div>
+                  }
+                </div>
+              </a>
+              <div class="product-body">
+                <div class="product-tags">
+                  <span class="badge-tag category">{{ product.category }}</span>
+                  <span class="badge-tag brand">{{ product.brand }}</span>
+                </div>
+                @if (product.soldCount !== undefined) {
+                  <span class="badge-tag brand sold-count">{{ product.soldCount }} lượt bán</span>
+                }
+                <h3 class="product-name"><a [routerLink]="['/products', product.id]">{{ product.name }}</a></h3>
+                <div class="product-footer">
+                  <strong class="product-price">{{ formatVnd(product.price) }}</strong>
+                  <button type="button" class="btn btn-primary add-cart-btn" [disabled]="product.stock <= 0" (click)="addToCart(product)">
+                    {{ product.stock <= 0 ? 'Hết hàng' : 'Thêm vào giỏ' }}
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <div class="catalog-empty">
+          <h3>{{ bestSellingError() ? 'Không tải được sản phẩm' : 'Chưa có sản phẩm trong hệ thống' }}</h3>
+          <p>{{ bestSellingError() ? 'Vui lòng thử tải lại.' : 'Sản phẩm sẽ hiển thị tại đây khi được thêm vào hệ thống.' }}</p>
+          @if (bestSellingError()) {
+            <button type="button" class="btn btn-secondary" (click)="loadBestSelling()">Thử tải lại</button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
   <!-- DANH MỤC LINH KIỆN TRANG CHỦ -->
   <section
     class="category-section"
@@ -251,13 +319,7 @@
               {{ cat.subtitle }}
             </span>
 
-            @if (categoryCounts()[cat.id]) {
 
-              <span class="category-count">
-                {{ categoryCounts()[cat.id] }} sản phẩm
-              </span>
-
-            }
 
           </button>
 
@@ -284,38 +346,15 @@
 
       <div>
 
-        <h2
-          id="catalog-heading"
-          class="section-title"
-        >
-
-          @if (!catalog) {
-
-            Linh kiện nổi bật
-
-          } @else if (searchQuery()) {
-
-            Kết quả cho “{{ searchQuery() }}”
-
+        <h2 id="catalog-heading" class="section-title">
+          @if (searchQuery()) {
+            Kết quả cho "{{ searchQuery() }}"
           } @else {
-
-            {{
-              selectedCategory() === 'all'
-                ? 'Danh sách sản phẩm'
-                : selectedCategory()
-            }}
-
+            {{ selectedCategory() === 'all' ? 'Danh sách sản phẩm' : selectedCategory() }}
           }
-
         </h2>
 
-        @if (isUsingFallback()) {
 
-          <p class="section-subtitle">
-            Đang hiển thị sản phẩm mẫu.
-          </p>
-
-        }
 
       </div>
 
@@ -334,8 +373,7 @@
 
     <!-- Bộ lọc chỉ xuất hiện tại trang sản phẩm -->
     @if (catalog) {
-
-      <div class="catalog-toolbar">
+    <div class="catalog-toolbar">
 
         <span
           class="result-count"
@@ -348,7 +386,7 @@
 
           } @else {
 
-            {{ filteredProducts().length }} sản phẩm
+            {{ totalItems() }} sản phẩm
 
           }
 
@@ -368,7 +406,7 @@
             id="catalog-brand"
             class="admin-select"
             [ngModel]="selectedBrand()"
-            (ngModelChange)="selectedBrand.set($event)"
+            (ngModelChange)="updateCatalogParam('brand', $event)"
           >
 
             <option value="all">
@@ -397,7 +435,7 @@
             id="catalog-sort"
             class="admin-select"
             [ngModel]="sortBy()"
-            (ngModelChange)="sortBy.set($event)"
+            (ngModelChange)="updateCatalogParam('sort', $event)"
           >
 
             <option value="default">
@@ -416,8 +454,26 @@
 
         </div>
 
-      </div>
+        <form class="price-filter" (ngSubmit)="applyPriceFilter()">
+          <label for="catalog-min-price">Giá từ</label>
+          <input id="catalog-min-price" class="admin-input" type="number" min="0" step="1000" inputmode="numeric" [ngModel]="minPriceInput()" (ngModelChange)="minPriceInput.set($event)" name="minPrice" placeholder="Thấp nhất">
+          <label for="catalog-max-price">Đến</label>
+          <input id="catalog-max-price" class="admin-input" type="number" min="0" step="1000" inputmode="numeric" [ngModel]="maxPriceInput()" (ngModelChange)="maxPriceInput.set($event)" name="maxPrice" placeholder="Cao nhất">
+          <button class="btn-primary" type="submit">Áp dụng</button>
+          <button class="btn-secondary" type="button" (click)="clearPriceFilter()">Xóa giá</button>
+          @if (priceError()) { <span class="price-filter-error" role="alert">{{ priceError() }}</span> }
+        </form>
 
+    </div>}
+
+    @if (totalPages() > 1) {
+      <nav class="catalog-pagination" aria-label="Phân trang sản phẩm">
+        <button type="button" class="admin-select" [disabled]="currentPage() <= 1 || isLoading()" (click)="setPage(currentPage() - 1)">Trang trước</button>
+        @for (page of pageNumbers(); track page) {
+          <button type="button" class="page-number" [class.active]="page === currentPage()" [attr.aria-current]="page === currentPage() ? 'page' : null" [disabled]="isLoading()" (click)="setPage(page)">{{ page }}</button>
+        }
+        <button type="button" class="admin-select" [disabled]="currentPage() >= totalPages() || isLoading()" (click)="setPage(currentPage() + 1)">Trang sau</button>
+      </nav>
     }
 
     <!-- Trạng thái đang tải -->
@@ -447,7 +503,7 @@
 
       </div>
 
-    } @else if (filteredProducts().length === 0) {
+    } @else if (displayedProducts().length === 0) {
 
       <!-- Không tìm thấy sản phẩm -->
       <div class="catalog-empty">
@@ -473,22 +529,17 @@
           />
         </svg>
 
-        <h3>
-          Không tìm thấy linh kiện phù hợp
-        </h3>
+        <h3>Không tìm thấy linh kiện phù hợp</h3>
 
-        <p>
-          Thử đổi từ khóa tìm kiếm hoặc xóa bộ lọc danh mục
-          để xem toàn bộ sản phẩm.
-        </p>
+        <p>Thử thay đổi từ khóa hoặc bộ lọc để xem thêm sản phẩm.</p>
 
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="resetFilters()"
-        >
-          Đặt lại bộ lọc
-        </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            (click)="resetFilters()"
+          >
+            Đặt lại bộ lọc
+          </button>
 
       </div>
 
@@ -498,13 +549,15 @@
       <div class="product-grid">
 
         @for (
-          product of filteredProducts();
+          product of displayedProducts();
           track product.id
         ) {
 
           <article class="product-card">
 
-            <!-- Hình ảnh -->
+            <!-- Hình ảnh — mở chi tiết khi dữ liệu thật -->
+            <a class="product-card-link" [routerLink]="['/products', product.id]">
+
             <div class="product-thumb">
 
               @if (product.imageUrl) {
@@ -570,6 +623,8 @@
 
             </div>
 
+            </a>
+
             <!-- Nội dung sản phẩm -->
             <div class="product-body">
 
@@ -585,8 +640,14 @@
 
               </div>
 
+              @if (product.soldCount !== undefined) {
+                <span class="badge-tag brand">
+                  {{ product.soldCount }} lượt bán
+                </span>
+              }
+
               <h3 class="product-name">
-                {{ product.name }}
+                <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
               </h3>
 
               <p class="product-specs">

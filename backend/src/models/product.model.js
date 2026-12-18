@@ -15,13 +15,14 @@ const SELECT_FIELDS = `
 `;
 
 export const ProductModel = {
-  async findAll({ search, category, brand, status }) {
+  async findAll({ search, category, brand, status, minPrice, maxPrice, page, limit, sort }) {
     const conditions = [];
     const values = [];
+    const paginated = page !== undefined || limit !== undefined;
 
     if (search) {
       values.push(`%${search}%`);
-      conditions.push(`(name ILIKE $${values.length} OR id ILIKE $${values.length})`);
+      conditions.push(`(name ILIKE $${values.length} OR id ILIKE $${values.length} OR brand ILIKE $${values.length} OR category ILIKE $${values.length} OR specs ILIKE $${values.length})`);
     }
     if (category && category !== 'all') {
       values.push(category);
@@ -36,16 +37,89 @@ export const ProductModel = {
       conditions.push(`status = $${values.length}`);
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const query = `
-      SELECT ${SELECT_FIELDS}
-      FROM products
-      ${whereClause}
-      ORDER BY created_at DESC
-    `;
+    if (minPrice !== undefined) {
+      values.push(minPrice);
+      conditions.push('price >= $' + values.length);
+    }
+    if (maxPrice !== undefined) {
+      values.push(maxPrice);
+      conditions.push('price <= $' + values.length);
+    }
 
-    const { rows } = await pool.query(query, values);
-    return rows;
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const orderBy = sort === 'price-asc'
+      ? 'price ASC, id ASC'
+      : sort === 'price-desc'
+        ? 'price DESC, id ASC'
+        : 'created_at DESC, id ASC';
+
+    if (!paginated) {
+      const { rows } = await pool.query(
+        `SELECT ${SELECT_FIELDS} FROM products ${whereClause} ORDER BY ${orderBy}`,
+        values
+      );
+      return rows;
+    }
+
+    const countResult = await pool.query(
+      `SELECT COUNT(*)::int AS total FROM products ${whereClause}`,
+      values
+    );
+    const totalItems = countResult.rows[0].total;
+    const totalPages = Math.ceil(totalItems / limit);
+    const currentPage = totalPages === 0 ? 1 : Math.min(page, totalPages);
+    const pageValues = [...values, limit, (currentPage - 1) * limit];
+    const { rows } = await pool.query(
+      `SELECT ${SELECT_FIELDS} FROM products ${whereClause} ORDER BY ${orderBy} LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+      pageValues
+    );
+    const brandResult = await pool.query(
+      `SELECT DISTINCT brand FROM products WHERE status = 'active' AND brand IS NOT NULL AND brand <> '' ORDER BY brand`
+    );
+
+    return {
+      data: rows,
+      pagination: { page: currentPage, limit, totalItems, totalPages },
+      facets: { brands: brandResult.rows.map(row => row.brand) }
+    };
+  },
+
+  async findBestSelling(limit = 10) {
+    const { rows } = await pool.query(
+      `WITH completed_sales AS (
+         SELECT oi.sku, SUM(oi.qty)::bigint AS sold_count
+         FROM order_items oi
+         JOIN orders o ON o.id = oi.order_id
+         WHERE o.status = 'completed'
+           AND o.payment_status = 'paid'
+         GROUP BY oi.sku
+       )
+       SELECT
+         p.id,
+         p.name,
+         p.category,
+         p.brand,
+         p.price::FLOAT AS price,
+         p.original_price::FLOAT AS "originalPrice",
+         p.stock::INT AS stock,
+         p.warranty,
+         p.status,
+         p.specs,
+         p.image_url AS "imageUrl",
+         completed_sales.sold_count AS "soldCount"
+       FROM completed_sales
+       JOIN products p ON p.id = completed_sales.sku
+       WHERE p.status = 'active'
+         AND completed_sales.sold_count > 0
+       ORDER BY completed_sales.sold_count DESC, p.id ASC
+       LIMIT $1`,
+      [limit]
+    );
+
+    return rows.map(row => ({
+      ...row,
+      soldCount: Number(row.soldCount)
+    }));
   },
 
   async findById(id) {

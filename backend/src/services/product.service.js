@@ -5,6 +5,10 @@ export const ProductService = {
     return await ProductModel.findAll(filters);
   },
 
+  async getBestSellingProducts(limit = 10) {
+    return await ProductModel.findBestSelling(limit);
+  },
+
   async getProductById(id) {
     const product = await ProductModel.findById(id);
     if (!product) {

@@ -194,9 +194,11 @@ export class StorefrontLayoutComponent {
     void this.router.navigate(
       ['/products'],
       {
+        queryParamsHandling: 'merge',
         queryParams: {
           category: category || null,
-          search: search.trim() || null
+          search: search.trim() || null,
+          page: 1
         },
         onSameUrlNavigation: 'reload'
       }

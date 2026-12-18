@@ -172,14 +172,12 @@
                   Đổi mật khẩu
                 </a>
 
-                <button type="button" disabled>
+                <button routerLink="/profile" fragment="orders">
                   Đơn mua
-                  <small>Sắp có</small>
                 </button>
 
-                <button type="button" disabled>
+                <button routerLink="/profile" fragment="history">
                   Lịch sử mua
-                  <small>Sắp có</small>
                 </button>
 
               }
@@ -480,7 +478,8 @@
           <li>
             <a
               routerLink="/products"
-              [queryParams]="{ category: 'CPU' }"
+              [queryParams]="{ category: 'CPU', page: 1 }"
+              queryParamsHandling="merge"
             >
               Vi xử lý (CPU)
             </a>
@@ -489,7 +488,8 @@
           <li>
             <a
               routerLink="/products"
-              [queryParams]="{ category: 'VGA' }"
+              [queryParams]="{ category: 'VGA', page: 1 }"
+              queryParamsHandling="merge"
             >
               Card đồ họa (VGA)
             </a>
@@ -498,7 +498,8 @@
           <li>
             <a
               routerLink="/products"
-              [queryParams]="{ category: 'Mainboard' }"
+              [queryParams]="{ category: 'Mainboard', page: 1 }"
+              queryParamsHandling="merge"
             >
               Bo mạch chủ (Mainboard)
             </a>
@@ -507,7 +508,8 @@
           <li>
             <a
               routerLink="/products"
-              [queryParams]="{ category: 'RAM' }"
+              [queryParams]="{ category: 'RAM', page: 1 }"
+              queryParamsHandling="merge"
             >
               Bộ nhớ (RAM) &amp; SSD
             </a>

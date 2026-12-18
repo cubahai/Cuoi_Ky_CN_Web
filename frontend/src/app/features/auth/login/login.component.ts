@@ -95,7 +95,7 @@ export class LoginComponent {
 
           // Chỉ cho phép quay về các trang khách hàng
           const safe =
-            /^\/(products|profile)?([?#].*)?$/.test(back)
+            /^\/(products(\/[^/?#]+)?|profile|checkout)?([?#].*)?$/.test(back)
               ? back
               : '/';
 

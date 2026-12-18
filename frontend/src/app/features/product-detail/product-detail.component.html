@@ -1,0 +1,313 @@
+<section class="detail-page">
+
+  <div class="container">
+
+    @if (loading()) {
+
+      <div
+        class="detail-skeleton"
+        aria-busy="true"
+        aria-live="polite"
+      >
+        <span class="visually-hidden">Đang tải sản phẩm</span>
+        <div class="skeleton-box media"></div>
+        <div class="skeleton-copy">
+          <div class="skeleton-box line short"></div>
+          <div class="skeleton-box line title"></div>
+          <div class="skeleton-box line medium"></div>
+          <div class="skeleton-box line price"></div>
+          <div class="skeleton-box line cta"></div>
+        </div>
+      </div>
+
+    } @else if (notFound()) {
+
+      <div class="catalog-empty" role="alert">
+        <h1>Không tìm thấy sản phẩm</h1>
+        <p>
+          Mã linh kiện không tồn tại hoặc đã bị gỡ khỏi cửa hàng.
+        </p>
+        <a class="btn btn-primary" routerLink="/products">
+          Về danh sách sản phẩm
+        </a>
+      </div>
+
+    } @else if (loadError()) {
+
+      <div class="catalog-empty" role="alert">
+        <h1>Không tải được sản phẩm</h1>
+        <p>{{ loadError() }}</p>
+        <div class="empty-actions">
+          <button type="button" class="btn btn-primary" (click)="retry()">
+            Thử lại
+          </button>
+          <a class="btn btn-secondary" routerLink="/products">
+            Về danh sách
+          </a>
+        </div>
+      </div>
+
+    } @else if (product(); as item) {
+
+      <nav class="crumbs" aria-label="Đường dẫn">
+        <a routerLink="/">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <a
+          routerLink="/products"
+          [queryParams]="{ category: item.category }"
+        >
+          {{ item.category }}
+        </a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ item.name }}</span>
+      </nav>
+
+      <div class="detail-grid">
+
+        <div class="detail-media">
+
+          @if (item.imageUrl && !broken().has(item.id)) {
+
+            <img
+              [src]="item.imageUrl"
+              [alt]="item.name"
+              (error)="markBroken(item.id)"
+            />
+
+          } @else {
+
+            <div class="product-thumb-placeholder" aria-hidden="true">
+              <svg
+                width="56"
+                height="56"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+                <rect x="9" y="9" width="6" height="6" />
+                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+              </svg>
+              <span>{{ item.category }}</span>
+            </div>
+
+          }
+
+          @if (discountPercent() > 0) {
+            <span class="discount-badge">-{{ discountPercent() }}%</span>
+          }
+
+        </div>
+
+        <div class="detail-info">
+
+          <div class="product-tags">
+            <span class="badge-tag category">{{ item.category }}</span>
+            <span class="badge-tag brand">{{ item.brand }}</span>
+            <span class="sku">Mã {{ item.id }}</span>
+          </div>
+
+          <h1>{{ item.name }}</h1>
+
+          <div class="price-row">
+            <strong>{{ formatVnd(item.price) }}</strong>
+
+            @if (item.originalPrice > item.price) {
+              <span class="product-original-price">
+                {{ formatVnd(item.originalPrice) }}
+              </span>
+            }
+          </div>
+
+          <dl class="facts">
+            <div>
+              <dt>Bảo hành</dt>
+              <dd>{{ item.warranty || 'Theo chính sách hãng' }}</dd>
+            </div>
+            <div>
+              <dt>Tồn kho</dt>
+              <dd
+                class="stock-dot"
+                [class.low]="item.stock > 0 && item.stock <= 5"
+                [class.out]="item.stock <= 0"
+              >
+                @if (item.stock <= 0) {
+                  Hết hàng
+                } @else {
+                  Còn {{ item.stock }} sản phẩm
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Trạng thái</dt>
+              <dd>
+                {{
+                  item.status === 'active'
+                    ? 'Đang bán'
+                    : item.status === 'out_of_stock'
+                      ? 'Hết hàng'
+                      : 'Ngừng bán'
+                }}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="buy-bar">
+
+            <div class="qty" role="group" aria-label="Số lượng">
+              <button
+                type="button"
+                class="qty-btn"
+                aria-label="Giảm số lượng"
+                [disabled]="!canBuy() || qty() <= 1"
+                (click)="decreaseQty()"
+              >
+                −
+              </button>
+
+              <span class="qty-value" aria-live="polite">{{ qty() }}</span>
+
+              <button
+                type="button"
+                class="qty-btn"
+                aria-label="Tăng số lượng"
+                [disabled]="!canBuy() || qty() >= item.stock"
+                (click)="increaseQty()"
+              >
+                +
+              </button>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary buy-main"
+              [class.added]="recentlyAddedId() === item.id"
+              [disabled]="!canBuy() || cart.busy()"
+              (click)="addToCart()"
+            >
+              @if (recentlyAddedId() === item.id) {
+                Đã thêm
+              } @else if (!canBuy()) {
+                Hết hàng
+              } @else {
+                Thêm vào giỏ
+              }
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-secondary buy-now"
+              [disabled]="!canBuy() || cart.busy() || buying()"
+              (click)="buyNow()"
+            >
+              Mua ngay
+            </button>
+
+          </div>
+
+          @if (!loggedIn()) {
+            <p class="buy-hint">
+              <a
+                routerLink="/login"
+                [queryParams]="{ returnUrl: '/products/' + item.id }"
+              >
+                Đăng nhập
+              </a>
+              để thêm vào giỏ. Thanh toán khi nhận hàng (COD).
+            </p>
+          } @else {
+            <p class="buy-hint">
+              Thanh toán khi nhận hàng (COD). Chỉ trừ kho khi đơn được đặt.
+            </p>
+          }
+
+          @if (specList().length) {
+
+            <section class="spec-block" aria-labelledby="spec-heading">
+              <h2 id="spec-heading">Thông số kỹ thuật</h2>
+              <ul>
+                @for (spec of specList(); track spec) {
+                  <li>{{ spec }}</li>
+                }
+              </ul>
+            </section>
+
+          } @else if (item.specs) {
+
+            <section class="spec-block" aria-labelledby="spec-heading">
+              <h2 id="spec-heading">Thông số kỹ thuật</h2>
+              <p>{{ item.specs }}</p>
+            </section>
+
+          }
+
+        </div>
+
+      </div>
+
+      @if (related().length) {
+
+        <section class="related" aria-labelledby="related-heading">
+          <h2 id="related-heading" class="section-title">
+            Cùng danh mục {{ item.category }}
+          </h2>
+
+          <div class="product-grid related-grid">
+
+            @for (other of related(); track other.id) {
+
+              <article class="product-card">
+
+                <a
+                  class="product-card-link"
+                  [routerLink]="['/products', other.id]"
+                >
+
+                  <div class="product-thumb">
+
+                    @if (other.imageUrl && !broken().has(other.id)) {
+
+                      <img
+                        [src]="other.imageUrl"
+                        [alt]="other.name"
+                        loading="lazy"
+                        (error)="markBroken(other.id)"
+                      />
+
+                    } @else {
+
+                      <div class="product-thumb-placeholder" aria-hidden="true">
+                        <span>{{ other.category }}</span>
+                      </div>
+
+                    }
+
+                  </div>
+
+                  <div class="product-body">
+                    <h3 class="product-name">{{ other.name }}</h3>
+                    <strong class="product-price">
+                      {{ formatVnd(other.price) }}
+                    </strong>
+                  </div>
+
+                </a>
+
+              </article>
+
+            }
+
+          </div>
+
+        </section>
+
+      }
+
+    }
+
+  </div>
+
+</section>
